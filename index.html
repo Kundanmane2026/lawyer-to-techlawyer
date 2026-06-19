@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Vidhilikit AI Tech — Transform Your Practice</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#234E2C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vidhilikit">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ====================== DESIGN TOKENS ======================
+   Palette grounded in the 7Sage carousel the user already likes:
+   cream canvas, forest green, near-black ink, monospace utility,
+   yellow used only as the "you are here / highlight" marker.      */
+:root{
+  --cream:#F2F0E8; --paper:#FBFAF5; --ink:#15150F; --ink-soft:#3A3A30;
+  --green:#234E2C; --green-2:#2F6B38; --green-3:#3E8A49; --green-pale:#E3EADF;
+  --line:#D8D5C8; --line-2:#C6C3B4; --muted:#8A8676;
+  --yellow:#F2DE3A; --lock:#B7B3A4; --danger:#B23A2E; --danger-pale:#F3E0DD;
+  --r:14px; --r-sm:9px;
+  --shadow:0 1px 0 var(--line-2), 0 10px 30px -18px rgba(20,20,15,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Inter',system-ui,sans-serif;background:var(--cream);color:var(--ink);
+  line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+.mono{font-family:'Space Mono',monospace}
+.anton{font-family:'Anton',sans-serif;font-weight:400;letter-spacing:.5px}
+.archivo{font-family:'Archivo',sans-serif}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+a{color:inherit}
+::selection{background:var(--yellow);color:var(--ink)}
+
+/* ====================== TOP BAR ====================== */
+.topbar{
+  position:sticky;top:0;z-index:50;background:var(--ink);color:var(--cream);
+  padding:env(safe-area-inset-top) 0 0 0;
+}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 16px;max-width:1100px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .mark{font-family:'Anton',"Noto Sans Devanagari",system-ui,sans-serif;font-size:15px;background:var(--yellow);color:var(--ink);
+  padding:3px 9px;border-radius:5px;letter-spacing:.5px;white-space:nowrap}
+.brand .bn{font-family:'Archivo';font-weight:800;font-size:14px;letter-spacing:.3px;
+  text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-switch{display:flex;background:#262620;border-radius:8px;padding:3px;gap:2px}
+.lang-switch button{font-family:'Space Mono';font-size:11px;font-weight:700;color:#9b978a;
+  padding:5px 9px;border-radius:6px;letter-spacing:.5px}
+.lang-switch button.on{background:var(--green-3);color:#fff}
+
+/* global progress strip */
+.gprog{height:4px;background:#262620;position:relative}
+.gprog>i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--green-3),var(--yellow));
+  width:0;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+
+/* ====================== LAYOUT ====================== */
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.view{display:none;animation:fade .35s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ====================== HERO / MAP ====================== */
+.hero{padding:30px 0 14px}
+.eyebrow{font-family:'Space Mono';font-size:11.5px;font-weight:700;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--green-2)}
+.hero h1{font-family:'Anton';font-size:clamp(40px,11vw,82px);line-height:.92;
+  letter-spacing:0;margin:10px 0 4px;text-transform:uppercase}
+.hero h1 .hl{background:var(--yellow);padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero p.lede{font-size:15.5px;max-width:640px;color:var(--ink-soft);margin-top:12px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-family:'Space Mono';font-size:11px;font-weight:700;letter-spacing:.5px;
+  background:var(--paper);border:1.5px solid var(--line-2);padding:7px 11px;border-radius:30px}
+.chip b{color:var(--green-2)}
+
+.map-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  margin:30px 0 14px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.map-head h2{font-family:'Archivo';font-weight:900;font-size:19px;text-transform:uppercase;letter-spacing:.4px}
+.map-head .count{font-family:'Space Mono';font-size:12px;color:var(--muted)}
+
+/* the transformation path */
+.path{position:relative;padding-left:4px}
+.node{display:grid;grid-template-columns:54px 1fr;gap:14px;position:relative;padding-bottom:14px}
+.node:not(:last-child)::before{content:"";position:absolute;left:26px;top:54px;bottom:-2px;
+  width:2px;background:var(--line-2)}
+.node.done::before{background:var(--green-3)}
+.seal{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
+  font-family:'Anton';font-size:18px;border:2.5px solid var(--line-2);
+  background:var(--paper);color:var(--lock);position:relative;z-index:1}
+.node.unlocked .seal{border-color:var(--ink);color:var(--ink)}
+.node.done .seal{background:var(--green);border-color:var(--green);color:#fff}
+.node.done .seal::after{content:"✓";font-family:'Inter';font-weight:800;font-size:22px}
+.node.done .seal span{display:none}
+.card{background:var(--paper);border:2px solid var(--line-2);border-radius:var(--r);
+  padding:15px 16px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s;
+  cursor:pointer;position:relative;overflow:hidden}
+.node.locked .card{cursor:not-allowed;opacity:.62;filter:saturate(.5)}
+.node.unlocked .card:hover,.node.done .card:hover{transform:translateY(-2px);border-color:var(--green-2)}
+.card .ct{font-family:'Anton';font-size:clamp(20px,5.4vw,26px);text-transform:uppercase;
+  line-height:.96;letter-spacing:.3px}
+.card .cd{font-family:'Space Mono';font-size:10.5px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--green-2);margin:3px 0 7px}
+.card .cdesc{font-size:13px;color:var(--ink-soft)}
+.card .cbar{display:flex;align-items:center;gap:8px;margin-top:11px}
+.card .cbar .meter{flex:1;height:7px;background:var(--green-pale);border-radius:6px;overflow:hidden}
+.card .cbar .meter>i{display:block;height:100%;background:var(--green-3);width:0;transition:width .5s}
+.card .cbar .pct{font-family:'Space Mono';font-size:11px;font-weight:700;color:var(--green-2)}
+.card .lockmsg{font-family:'Space Mono';font-size:10.5px;font-weight:700;letter-spacing:.5px;
+  color:var(--lock);text-transform:uppercase;display:flex;align-items:center;gap:5px;margin-top:9px}
+.card .stamp{position:absolute;top:9px;right:10px;font-family:'Space Mono';font-size:10px;
+  font-weight:700;letter-spacing:1px;color:var(--green-3);border:1.5px solid var(--green-3);
+  border-radius:4px;padding:2px 6px;text-transform:uppercase;transform:rotate(4deg)}
+.card .salary{font-family:'Space Mono';font-size:10.5px;color:var(--muted);margin-top:8px}
+
+.cert-cta{margin:24px 0 50px;text-align:center;padding:26px 18px;border:2.5px dashed var(--line-2);
+  border-radius:var(--r);background:var(--paper)}
+.cert-cta.ready{border-color:var(--green-3);background:var(--green-pale)}
+.cert-cta h3{font-family:'Anton';font-size:24px;text-transform:uppercase;margin-bottom:6px}
+.cert-cta p{font-size:13.5px;color:var(--ink-soft);max-width:480px;margin:0 auto 14px}
+
+/* ====================== MODULE VIEW ====================== */
+.mod-top{padding:20px 0 8px}
+.back{font-family:'Space Mono';font-size:12px;font-weight:700;letter-spacing:.5px;color:var(--green-2);
+  display:inline-flex;align-items:center;gap:6px;padding:6px 0;text-transform:uppercase}
+.mod-hero{margin:6px 0 4px}
+.mod-hero .num{font-family:'Space Mono';font-size:12px;font-weight:700;letter-spacing:2px;color:var(--green-2)}
+.mod-hero h1{font-family:'Anton';font-size:clamp(32px,8.5vw,56px);text-transform:uppercase;line-height:.92;margin:6px 0}
+.mod-hero .dom{font-family:'Space Mono';font-size:11px;font-weight:700;letter-spacing:1.4px;
+  text-transform:uppercase;color:var(--ink-soft)}
+.mod-hero .ov{font-size:14.5px;color:var(--ink-soft);max-width:680px;margin-top:10px}
+.statline{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+
+/* tabs */
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:20px 0 0;border-bottom:2px solid var(--ink);
+  -webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font-family:'Archivo';font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;
+  padding:11px 14px;color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent;
+  margin-bottom:-2px;display:flex;align-items:center;gap:6px}
+.tab.on{color:var(--ink);border-color:var(--green-3)}
+.tab .dot{width:7px;height:7px;border-radius:50%;background:var(--green-3);display:none}
+.tab.complete .dot{display:block}
+.tabpanes{padding:20px 0 60px}
+.pane{display:none}.pane.on{display:block;animation:fade .3s ease}
+
+/* generic content blocks */
+.h-section{font-family:'Archivo';font-weight:900;font-size:16px;text-transform:uppercase;
+  letter-spacing:.4px;margin:0 0 12px;display:flex;align-items:center;gap:9px}
+.h-section .bar{width:22px;height:3px;background:var(--green-3)}
+.lead{font-size:14px;color:var(--ink-soft);margin-bottom:16px;max-width:680px}
+
+/* syllabus */
+.day{background:var(--paper);border:2px solid var(--line-2);border-radius:var(--r);
+  margin-bottom:12px;overflow:hidden}
+.day-h{padding:13px 15px;display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;background:var(--green);color:var(--cream)}
+.day-h .dl{font-family:'Space Mono';font-size:11px;font-weight:700;letter-spacing:1.5px}
+.day-h .dt{font-family:'Archivo';font-weight:800;font-size:14px;text-transform:uppercase}
+.day-h .tw{display:flex;align-items:center;gap:10px}
+.day-h .car{transition:transform .25s;font-size:13px}
+.day.open .day-h .car{transform:rotate(90deg)}
+.day-body{display:none;padding:6px 15px 14px}
+.day.open .day-body{display:block}
+.modrow{padding:12px 0;border-bottom:1px solid var(--line)}
+.modrow:last-child{border:none}
+.modrow .mh{display:flex;align-items:flex-start;gap:9px}
+.modrow .mnum{font-family:'Space Mono';font-size:11px;font-weight:700;color:var(--green-2);margin-top:2px}
+.modrow .mtitle{font-family:'Archivo';font-weight:700;font-size:14.5px}
+.modrow .mdesc{font-size:13px;color:var(--ink-soft);margin:4px 0 0 24px}
+.modrow .mtopics{margin:8px 0 0 24px;display:flex;flex-wrap:wrap;gap:6px}
+.topic{font-family:'Space Mono';font-size:10.5px;background:var(--green-pale);color:var(--green);
+  padding:4px 8px;border-radius:5px;cursor:pointer;border:1px solid transparent;transition:.12s}
+.topic:hover{border-color:var(--green-3);background:#fff}
+.topic::before{content:"✦ ";color:var(--green-3)}
+
+/* skills */
+.skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.skill-cat{background:var(--paper);border:2px solid var(--line-2);border-radius:var(--r);padding:15px}
+.skill-cat .sch{font-family:'Archivo';font-weight:800;font-size:13px;text-transform:uppercase;
+  letter-spacing:.5px;color:var(--green);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.skill-cat .ico{width:26px;height:26px;border-radius:7px;background:var(--green-pale);
+  display:grid;place-items:center;font-size:14px;flex-shrink:0}
+.skill-cat ul{list-style:none}
+.skill-cat li{font-size:13px;padding:6px 0 6px 18px;position:relative;border-bottom:1px dashed var(--line)}
+.skill-cat li:last-child{border:none}
+.skill-cat li::before{content:"";position:absolute;left:0;top:13px;width:7px;height:7px;
+  background:var(--green-3);border-radius:2px;transform:rotate(45deg)}
+.skill-cat li b{font-weight:700}
+
+/* AI panels */
+.ai-box{background:var(--paper);border:2px solid var(--line-2);border-radius:var(--r);padding:16px}
+.ai-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.ai-row select,.ai-row input{font-family:'Inter';font-size:13.5px;padding:10px 12px;
+  border:2px solid var(--line-2);border-radius:var(--r-sm);background:#fff;flex:1;min-width:160px;color:var(--ink)}
+.ai-row input:focus,.ai-row select:focus{outline:none;border-color:var(--green-3)}
+.btn{font-family:'Archivo';font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.5px;
+  background:var(--green);color:#fff;padding:11px 18px;border-radius:var(--r-sm);
+  display:inline-flex;align-items:center;gap:8px;transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--green-2)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.btn.alt:hover{background:var(--ink);color:#fff}
+.btn.yellow{background:var(--yellow);color:var(--ink)}
+.btn.yellow:hover{background:#e6d11f}
+.ai-out{margin-top:16px;font-size:14px;line-height:1.7;color:var(--ink);min-height:20px}
+.ai-out:empty{display:none}
+.ai-out h2,.ai-out h3{font-family:'Archivo';font-weight:800;margin:16px 0 8px;font-size:16px;color:var(--green)}
+.ai-out h3{font-size:14.5px}
+.ai-out p{margin:8px 0}
+.ai-out ul,.ai-out ol{margin:8px 0 8px 20px}
+.ai-out li{margin:5px 0}
+.ai-out strong{font-weight:700}
+.ai-out code{font-family:'Space Mono';background:var(--green-pale);padding:1px 5px;border-radius:4px;font-size:12.5px}
+.ai-out hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+.thinking{display:inline-flex;align-items:center;gap:9px;font-family:'Space Mono';font-size:12.5px;color:var(--green-2)}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:6px;height:6px;background:var(--green-3);border-radius:50%;animation:bnc 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bnc{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+.ai-note{font-family:'Space Mono';font-size:10.5px;color:var(--muted);margin-top:10px;letter-spacing:.3px}
+.ai-err{background:var(--danger-pale);border:1.5px solid var(--danger);color:var(--danger);
+  border-radius:var(--r-sm);padding:11px 13px;font-size:13px;margin-top:12px}
+
+/* quiz */
+.quiz-intro{background:var(--paper);border:2px solid var(--line-2);border-radius:var(--r);
+  padding:18px;text-align:center;margin-bottom:14px}
+.quiz-intro .big{font-family:'Anton';font-size:40px;color:var(--green)}
+.quiz-intro .lbl{font-family:'Space Mono';font-size:11px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--muted)}
+.q{background:var(--paper);border:2px solid var(--line-2);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.q .qn{font-family:'Space Mono';font-size:11px;font-weight:700;color:var(--green-2);letter-spacing:1px}
+.q .qt{font-family:'Archivo';font-weight:700;font-size:15px;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line-2);border-radius:var(--r-sm);
+  padding:11px 13px;margin-bottom:8px;font-size:13.5px;transition:.12s;background:#fff;display:flex;gap:10px}
+.opt .ol{font-family:'Space Mono';font-weight:700;color:var(--green-2);flex-shrink:0}
+.opt:hover:not(.locked){border-color:var(--green-3)}
+.opt.sel{border-color:var(--ink);background:var(--green-pale)}
+.opt.locked{cursor:default}
+.opt.correct{border-color:var(--green-3);background:var(--green-pale)}
+.opt.correct .ol{color:var(--green-3)}
+.opt.wrong{border-color:var(--danger);background:var(--danger-pale)}
+.opt.wrong .ol{color:var(--danger)}
+.q .expl{margin-top:8px;font-size:12.5px;color:var(--ink-soft);padding:10px 12px;
+  background:var(--green-pale);border-radius:var(--r-sm);display:none}
+.q.answered .expl{display:block}
+.quiz-result{text-align:center;padding:22px;border-radius:var(--r);margin-bottom:14px;border:2px solid}
+.quiz-result.pass{background:var(--green-pale);border-color:var(--green-3)}
+.quiz-result.fail{background:var(--danger-pale);border-color:var(--danger)}
+.quiz-result .score{font-family:'Anton';font-size:54px;line-height:1}
+.quiz-result.pass .score{color:var(--green)}
+.quiz-result.fail .score{color:var(--danger)}
+.quiz-result .msg{font-family:'Archivo';font-weight:800;font-size:16px;text-transform:uppercase;margin:4px 0 12px}
+
+/* ====================== COURTROOM ====================== */
+.court-intro{background:var(--paper);border:2px solid var(--line-2);border-radius:var(--r);padding:18px;text-align:center}
+.court-badge-row{font-family:'Space Mono';font-size:12px;color:var(--green);background:var(--green-pale);
+  border-radius:30px;padding:8px 14px;display:inline-block;margin-bottom:14px}
+.court-stage{background:var(--paper);border:2px solid var(--line-2);border-radius:var(--r);padding:14px}
+.court-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.role-tag{font-family:'Archivo';font-weight:800;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;
+  background:var(--ink);color:var(--cream);padding:5px 11px;border-radius:30px}
+.round-pill{font-size:11px;font-weight:700;color:var(--muted);border:1.5px solid var(--line-2);padding:4px 10px;border-radius:30px}
+.transcript{display:flex;flex-direction:column;gap:12px;max-height:60vh;overflow-y:auto;padding:4px 2px 8px}
+.turn{max-width:88%}
+.turn .who{font-family:'Space Mono';font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.turn .say{font-size:13.5px;line-height:1.6;padding:11px 13px;border-radius:12px}
+.turn .say p{margin:6px 0}.turn .say p:first-child{margin-top:0}.turn .say p:last-child{margin-bottom:0}
+.turn .say ul,.turn .say ol{margin:6px 0 6px 18px}
+.turn.bench{align-self:flex-start}
+.turn.bench .who{color:var(--green-2)}
+.turn.bench .say{background:var(--green);color:var(--cream);border-bottom-left-radius:3px}
+.turn.bench .say strong{color:var(--yellow)}
+.turn.me{align-self:flex-end;text-align:right}
+.turn.me .who{color:var(--ink-soft)}
+.turn.me .say{background:#fff;border:1.5px solid var(--line-2);color:var(--ink);border-bottom-right-radius:3px;text-align:left}
+.court-input{margin-top:12px}
+.court-input textarea{width:100%;font-family:'Inter';font-size:14px;padding:11px 13px;border:2px solid var(--line-2);
+  border-radius:var(--r-sm);resize:vertical;color:var(--ink)}
+.court-input textarea:focus{outline:none;border-color:var(--green-3)}
+.court-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.verdict{border:2px solid var(--line-2);border-radius:var(--r);padding:18px;margin-top:14px;text-align:center}
+.verdict.pass{background:var(--green-pale);border-color:var(--green-3)}
+.verdict.fail{background:var(--danger-pale);border-color:var(--danger)}
+.verdict .vscore{font-family:'Anton';font-size:52px;line-height:1;color:var(--green)}
+.verdict.fail .vscore{color:var(--danger)}
+.verdict .vscore small{font-size:18px;color:var(--muted)}
+.verdict .vmsg{font-family:'Archivo';font-weight:800;font-size:15px;text-transform:uppercase;margin:4px 0 8px}
+.verdict .vbadge{font-family:'Space Mono';font-size:12px;font-weight:700;color:var(--green);
+  background:#fff;border:1.5px solid var(--green-3);border-radius:30px;padding:6px 13px;display:inline-block;margin-bottom:12px}
+.verdict .vbody{text-align:left;font-size:13.5px;line-height:1.65;margin-top:6px}
+.verdict .vbody h2,.verdict .vbody h3{font-family:'Archivo';font-weight:800;font-size:14px;color:var(--green);margin:12px 0 6px}
+.verdict .vbody ul{margin:6px 0 6px 18px}
+.card .court-stamp{position:absolute;top:9px;right:10px;font-size:13px}
+.card.has-court .ct{padding-right:24px}
+
+/* ====================== CERTIFICATE ====================== */
+.cert-view{padding:24px 0 60px}
+.cert-form{max-width:480px;margin:0 auto 24px;text-align:center}
+.cert-form input{font-family:'Inter';font-size:16px;padding:13px 16px;border:2px solid var(--line-2);
+  border-radius:var(--r-sm);width:100%;margin:14px 0;text-align:center}
+.cert-form input:focus{outline:none;border-color:var(--green-3)}
+.certificate{background:var(--paper);border:3px solid var(--ink);border-radius:8px;padding:34px 26px;
+  max-width:720px;margin:0 auto;position:relative;text-align:center;
+  box-shadow:0 20px 60px -30px rgba(20,20,15,.6)}
+.certificate::before{content:"";position:absolute;inset:9px;border:1.5px solid var(--green-2);border-radius:4px;pointer-events:none}
+.cert-mark{font-family:'Anton',"Noto Sans Devanagari",system-ui;font-size:14px;background:var(--yellow);color:var(--ink);
+  padding:4px 10px;border-radius:5px;display:inline-block;letter-spacing:.5px}
+.cert-k{font-family:'Space Mono';font-size:11px;font-weight:700;letter-spacing:3px;
+  text-transform:uppercase;color:var(--green-2);margin:18px 0 6px}
+.cert-title{font-family:'Anton';font-size:clamp(26px,6vw,40px);text-transform:uppercase;line-height:1}
+.cert-sub{font-size:13px;color:var(--ink-soft);margin:10px 0 18px}
+.cert-name{font-family:'Anton';font-size:clamp(28px,7vw,46px);color:var(--green);
+  border-bottom:2px solid var(--ink);display:inline-block;padding:0 24px 4px;margin:6px 0 16px;text-transform:uppercase}
+.cert-verts{display:grid;grid-template-columns:repeat(2,1fr);gap:5px 16px;max-width:520px;
+  margin:14px auto;text-align:left}
+.cert-verts div{font-family:'Space Mono';font-size:10.5px;color:var(--ink-soft);
+  padding:2px 0;display:flex;gap:6px}
+.cert-verts div::before{content:"✓";color:var(--green-3);font-weight:700}
+.cert-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px;
+  padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap;gap:14px;text-align:left}
+.cert-foot .blk .l{font-family:'Space Mono';font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.cert-foot .blk .v{font-family:'Archivo';font-weight:700;font-size:12.5px;margin-top:2px}
+.cert-foot .sig{font-family:'Anton';font-size:18px;color:var(--green)}
+.cert-tag{font-family:'Space Mono';font-size:11px;font-weight:700;color:var(--green-2);margin-top:14px;font-style:italic}
+
+.footer{padding:22px 16px 36px;text-align:center;border-top:1px solid var(--line);
+  font-family:'Space Mono';font-size:11px;color:var(--muted);line-height:1.7}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);
+  background:var(--ink);color:var(--cream);padding:13px 18px;border-radius:30px;
+  font-family:'Archivo';font-weight:700;font-size:13.5px;z-index:200;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);
+  transition:transform .4s cubic-bezier(.2,.9,.3,1.2);display:flex;align-items:center;gap:9px;max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast .ti{color:var(--yellow)}
+
+@media (max-width:560px){
+  .skill-grid{grid-template-columns:1fr}
+  .cert-verts{grid-template-columns:1fr}
+  .certificate{padding:26px 16px}
+}
+@media print{
+  .topbar,.back,.footer,.cert-form,.no-print{display:none!important}
+  body{background:#fff}
+  .certificate{box-shadow:none;border-color:#000;max-width:100%}
+  .view{display:block!important}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="mark">वि</span>
+      <span class="bn" id="brandName">Vidhilikit AI Tech</span>
+    </div>
+    <div class="lang-switch" id="langSwitch">
+      <button data-lang="en" class="on">EN</button>
+      <button data-lang="mr">मर</button>
+      <button data-lang="hi">हि</button>
+    </div>
+  </div>
+  <div class="gprog"><i id="gprogBar"></i></div>
+</div>
+
+<!-- ============ MAP / HOME VIEW ============ -->
+<div class="view active" id="view-map">
+  <div class="wrap">
+    <div class="hero">
+      <div class="eyebrow" id="heroEyebrow">An AI lawyer's insights · 10 verticals · India + US</div>
+      <h1 id="heroTitle">BECOME A <span class="hl">TECH</span> LAWYER</h1>
+      <p class="lede" id="heroLede">Transform a general legal practice into a technology-law career. Ten specialized verticals, each with a syllabus, AI-generated study notes, real practice scenarios, and a gated exam. Pass to advance. Finish all ten to earn your certificate.</p>
+      <div class="hero-stats">
+        <span class="chip" id="chip1">⏱ <b>2–3 days</b> per vertical</span>
+        <span class="chip" id="chip2">🎯 Pass mark <b>70%</b></span>
+        <span class="chip" id="chip3">⚖️ Dual-track <b>India + US</b></span>
+        <span class="chip" id="chip4">🤖 Live <b>AI tutor</b></span>
+      </div>
+    </div>
+
+    <div class="map-head">
+      <h2 id="mapTitle">The Transformation Path</h2>
+      <span class="count mono" id="mapCount">0 / 10 complete</span>
+    </div>
+
+    <div class="path" id="path"><!-- nodes injected --></div>
+
+    <div class="cert-cta" id="certCta">
+      <h3 id="certCtaTitle">🏆 Final Certificate</h3>
+      <p id="certCtaText">Complete all ten verticals to unlock your "Certified Technology Lawyer (Foundation)" certificate.</p>
+      <button class="btn" id="certCtaBtn" disabled>Locked — finish all verticals</button>
+    </div>
+  </div>
+  <div class="footer" id="footer">
+    Vidhilikit AI Tech — a learning tool, not legal advice or a bar-recognized qualification.<br>
+    Course taxonomy &amp; salary bands adapted from public market data · India + US comparative framework.<br>
+    <b>An AI lawyer's insights.</b>
+  </div>
+</div>
+
+<!-- ============ MODULE VIEW ============ -->
+<div class="view" id="view-module">
+  <div class="wrap">
+    <div class="mod-top">
+      <button class="back" id="backBtn">← <span>Back to path</span></button>
+    </div>
+    <div class="mod-hero">
+      <div class="num mono" id="modNum">VERTICAL 01 / 10</div>
+      <h1 id="modTitle">—</h1>
+      <div class="dom" id="modDom">—</div>
+      <p class="ov" id="modOv">—</p>
+      <div class="statline" id="modStats"></div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-tab="syllabus">📚 <span>Syllabus</span></button>
+      <button class="tab" data-tab="skills">🧠 <span>Skills</span></button>
+      <button class="tab" data-tab="notes">📝 <span>AI Notes</span></button>
+      <button class="tab" data-tab="court">🏛️ <span>Courtroom</span><i class="dot"></i></button>
+      <button class="tab" data-tab="quiz">🎯 <span>Exam</span><i class="dot"></i></button>
+    </div>
+
+    <div class="tabpanes">
+      <div class="pane on" id="pane-syllabus"></div>
+      <div class="pane" id="pane-skills"></div>
+      <div class="pane" id="pane-notes"></div>
+      <div class="pane" id="pane-court"></div>
+      <div class="pane" id="pane-quiz"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CERTIFICATE VIEW ============ -->
+<div class="view" id="view-cert">
+  <div class="wrap cert-view">
+    <button class="back no-print" id="certBack">← <span>Back to path</span></button>
+    <div class="cert-form no-print">
+      <div class="eyebrow" id="certFormEyebrow">Issue your certificate</div>
+      <input type="text" id="certNameInput" placeholder="Enter your full name (as it should appear)">
+      <button class="btn" id="genCertBtn">Generate certificate</button>
+    </div>
+    <div class="certificate" id="certificate" style="display:none">
+      <span class="cert-mark">वि</span>
+      <div class="cert-k">Certificate of Completion</div>
+      <div class="cert-title" id="ctTitle">Technology Lawyer</div>
+      <div class="cert-sub" id="ctSub">Foundation Track · India + US Comparative Framework</div>
+      <div class="cert-k" style="letter-spacing:2px;margin-bottom:0">This certifies that</div>
+      <div class="cert-name" id="ctName">—</div>
+      <div class="cert-sub" id="ctBody">has successfully completed all ten specialized law verticals, passing each gated examination at or above the 70% threshold.</div>
+      <div class="cert-verts" id="ctVerts"></div>
+      <div class="cert-tag" id="ctTag">"An AI lawyer's insights."</div>
+      <div class="cert-foot">
+        <div class="blk"><div class="l">Date issued</div><div class="v" id="ctDate">—</div></div>
+        <div class="blk"><div class="l">Verification ID</div><div class="v mono" id="ctId">—</div></div>
+        <div class="blk" style="text-align:right"><div class="sig">Vidhilikit AI Tech</div><div class="l">Issuing body</div></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:20px" class="no-print" id="certActions" hidden>
+      <button class="btn yellow" id="printCertBtn">⬇ Save / print certificate (PDF)</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="ti">●</span><span id="toastMsg"></span></div>
+
+<script>
+/* =====================================================================
+   CONFIG — for Base44 / Play Store deployment, set your own key here.
+   In the Claude.ai preview the keyless endpoint works automatically.
+   ===================================================================== */
+const CONFIG = {
+  model: "claude-sonnet-4-6",
+  apiUrl: "https://api.anthropic.com/v1/messages",
+  apiKey: "",            // direct browser key (NOT recommended for production — extractable)
+  proxyUrl: "",          // RECOMMENDED: your Base44 backend function URL. If set, AI calls go here
+                         // as POST {system, messages, model, max_tokens} and expect {text} back.
+  passMark: 0.70,
+  quizSize: 5            // questions drawn per attempt
+};
+
+/* ---------- safe storage (works in browser; in-memory fallback) ---------- */
+const Store=(()=>{let mem={};let ok=true;try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){ok=false}
+  return{get(k){try{return ok?localStorage.getItem(k):mem[k]}catch(e){return mem[k]}},
+  set(k,v){try{ok?localStorage.setItem(k,v):mem[k]=v}catch(e){mem[k]=v}}}})();
+function loadProgress(){try{return JSON.parse(Store.get('tla_progress')||'{}')}catch(e){return{}}}
+function saveProgress(p){Store.set('tla_progress',JSON.stringify(p))}
+let progress=loadProgress(); // { vertId: {score:0-100, passed:bool} }
+
+/* =====================================================================
+   UI STRINGS — English / Marathi / Hindi
+   (AI-generated study content is produced in the chosen language live.)
+   ===================================================================== */
+const T={
+  en:{brand:"Vidhilikit AI Tech",heroEyebrow:"An AI lawyer's insights · 10 verticals · India + US",
+    heroTitle:'BECOME A <span class="hl">TECH</span> LAWYER',
+    heroLede:"Transform a general legal practice into a technology-law career. Ten specialized verticals, each with a syllabus, AI-generated study notes, real practice scenarios, and a gated exam. Pass to advance. Finish all ten to earn your certificate.",
+    chip1:"⏱ <b>2–3 days</b> per vertical",chip2:"🎯 Pass mark <b>70%</b>",chip3:"⚖️ Dual-track <b>India + US</b>",chip4:"🤖 Live <b>AI tutor</b>",
+    mapTitle:"The Transformation Path",mapCount:(d)=>`${d} / ${VERTICALS.length} complete`,
+    certCtaTitle:"🏆 Final Certificate",certCtaText:'Complete all ten verticals to unlock your "Certified Technology Lawyer (Foundation)" certificate.',
+    certCtaLocked:"Locked — finish all verticals",certCtaReady:"🎓 Claim your certificate",
+    back:"Back to path",vertical:"VERTICAL",
+    tSyllabus:"Syllabus",tSkills:"Skills",tNotes:"AI Notes",tCases:"Practice Cases",tCourt:"Courtroom",tQuiz:"Exam",
+    courtLead:"Step into a live virtual courtroom. The AI generates a real case, casts you as defence or prosecution, then the bench and opposing counsel cross-examine you. Argue back, rest your case, and earn a Courtroom badge.",
+    enterCourt:"Enter the courtroom",roleDefence:"You: Defence Counsel",rolePros:"You: Prosecution / Petitioner",
+    youLabel:"You",courtAi:"Bench & Opposing Counsel",
+    argPlaceholder:"Make your argument or answer the bench — cite statutes and cases…",
+    submitArg:"Submit argument",restCase:"Rest my case ▸ verdict",newCase:"New case",
+    roundOf:(r,n)=>`Round ${r} of ${n}`,verdictTitle:"Verdict",courtScoreLbl:"Advocacy score",
+    courtPass:"Judgment in your favour — strong advocacy",courtFail:"The bench was not persuaded — review and retry",
+    badgeEarned:"Courtroom badge earned",
+    locked:"Locked — pass the previous exam",tapToStart:"Tap to open",passedTag:"Passed",inProgress:"Open",
+    syllabusLead:"A 2–3 day structured path. Tap any topic chip to generate AI notes for it.",
+    skillsLead:"Every skill you need to practise in this vertical, grouped by type — substantive law, technical literacy, procedure, and professional craft.",
+    notesLead:"Generate detailed, exam-ready study notes on any topic. Choose a topic, pick a depth, and the AI tutor writes them in your selected language.",
+    notesTopic:"Topic",notesDepth:"Depth",depthQuick:"Quick recap",depthStd:"Standard notes",depthDeep:"Deep dive",
+    genNotes:"Generate notes",casesLead:"Generate a realistic client scenario with issues to spot, then reveal a model analysis. Great prep before the exam.",
+    genCase:"Generate a practice case",revealModel:"Reveal model analysis",askLabel:"Ask the AI tutor anything about this vertical",askPlaceholder:"e.g. How does India's DPDP Act differ from GDPR on consent?",ask:"Ask",
+    quizLeadTitle:"Vertical exam",quizLeadDesc:(n,p)=>`${n} questions · pass at ${p}%. You can retake until you pass.`,
+    startQuiz:"Start exam",submitQuiz:"Submit answers",retake:"Retake exam",
+    youScored:"You scored",passMsg:"Passed — next vertical unlocked",failMsg:"Not yet — review and retake",
+    nextVert:"Go to next vertical →",backToPath:"← Back to path",reviewNotes:"Review AI notes",
+    selectAll:"Answer every question before submitting.",
+    aiNote:"Generated live by Claude (claude-sonnet-4-6). Verify against primary sources before relying on it.",
+    aiErr:"Couldn't reach the AI tutor. In the Claude.ai preview this works automatically; for your Base44 build add an API key in CONFIG. Meanwhile, all syllabus, skills and exams work offline.",
+    thinking:"Drafting",certEyebrow:"Issue your certificate",
+    certName:"Enter your full name (as it should appear)",genCert:"Generate certificate",
+    certTitle:"Technology Lawyer",certSub:"Foundation Track · India + US Comparative Framework",
+    certThis:"This certifies that",certBody:"has successfully completed all ten specialized law verticals, passing each gated examination at or above the 70% threshold.",
+    certDate:"Date issued",certId:"Verification ID",certIssuer:"Issuing body",printCert:"⬇ Save / print certificate (PDF)",
+    needName:"Please enter your name first.",toastPassed:(t)=>`✓ ${t} passed — next vertical unlocked!`,
+    toastFail:"Keep going — review the notes and retake.",toastCert:"🎓 All verticals complete! Certificate unlocked.",
+    toastBadge:(t)=>`⚖️ Courtroom badge earned in ${t}!`,
+    footer:"Vidhilikit AI Tech — a learning tool, not legal advice or a bar-recognized qualification.<br>Course taxonomy &amp; salary bands adapted from public market data · India + US comparative framework.<br><b>An AI lawyer's insights.</b>"},
+  mr:{brand:"विधिलिखित AI Tech",heroEyebrow:"एका AI वकिलाचे अंतर्दृष्टी · १० विभाग · भारत + अमेरिका",
+    heroTitle:'<span class="hl">टेक</span> वकील व्हा',
+    heroLede:"सामान्य वकिली प्रॅक्टिसचे रूपांतर तंत्रज्ञान-कायदा करिअरमध्ये करा. दहा विशेष विभाग — प्रत्येकात अभ्यासक्रम, AI-निर्मित नोट्स, प्रत्यक्ष केस परिस्थिती आणि परीक्षा. उत्तीर्ण व्हा आणि पुढे जा. दहाही पूर्ण करा आणि प्रमाणपत्र मिळवा.",
+    chip1:"⏱ प्रत्येक विभाग <b>२–३ दिवस</b>",chip2:"🎯 उत्तीर्ण <b>७०%</b>",chip3:"⚖️ <b>भारत + अमेरिका</b>",chip4:"🤖 थेट <b>AI शिक्षक</b>",
+    mapTitle:"रूपांतर मार्ग",mapCount:(d)=>`${d} / ${VERTICALS.length} पूर्ण`,
+    certCtaTitle:"🏆 अंतिम प्रमाणपत्र",certCtaText:'सर्व दहा विभाग पूर्ण करा आणि "प्रमाणित तंत्रज्ञान वकील (पाया)" प्रमाणपत्र अनलॉक करा.',
+    certCtaLocked:"लॉक — सर्व विभाग पूर्ण करा",certCtaReady:"🎓 प्रमाणपत्र मिळवा",
+    back:"मार्गावर परत",vertical:"विभाग",
+    tSyllabus:"अभ्यासक्रम",tSkills:"कौशल्ये",tNotes:"AI नोट्स",tCases:"सराव केसेस",tCourt:"न्यायालय",tQuiz:"परीक्षा",
+    courtLead:"थेट आभासी न्यायालयात उतरा. AI एक खरी केस तयार करते, तुम्हाला बचाव किंवा अभियोग पक्ष म्हणून नेमते, मग न्यायाधीश व विरुद्ध वकील तुमची उलटतपासणी करतात. युक्तिवाद करा, केस संपवा आणि न्यायालय बॅज मिळवा.",
+    enterCourt:"न्यायालयात प्रवेश करा",roleDefence:"तुम्ही: बचाव पक्ष वकील",rolePros:"तुम्ही: अभियोग / याचिकाकर्ता",
+    youLabel:"तुम्ही",courtAi:"न्यायपीठ व विरुद्ध वकील",
+    argPlaceholder:"तुमचा युक्तिवाद करा किंवा न्यायपीठाला उत्तर द्या — कलमे व खटले उद्धृत करा…",
+    submitArg:"युक्तिवाद सादर करा",restCase:"केस संपवा ▸ निकाल",newCase:"नवीन केस",
+    roundOf:(r,n)=>`फेरी ${r} / ${n}`,verdictTitle:"निकाल",courtScoreLbl:"वकिली गुण",
+    courtPass:"निकाल तुमच्या बाजूने — उत्तम वकिली",courtFail:"न्यायपीठ पटले नाही — उजळणी करून पुन्हा प्रयत्न करा",
+    badgeEarned:"न्यायालय बॅज मिळाला",
+    locked:"लॉक — आधीची परीक्षा उत्तीर्ण करा",tapToStart:"उघडण्यासाठी टॅप करा",passedTag:"उत्तीर्ण",inProgress:"उघडा",
+    syllabusLead:"२–३ दिवसांचा रचनाबद्ध मार्ग. AI नोट्ससाठी कोणत्याही विषयावर टॅप करा.",
+    skillsLead:"या विभागासाठी आवश्यक प्रत्येक कौशल्य — मूलभूत कायदा, तांत्रिक साक्षरता, कार्यपद्धती आणि व्यावसायिक कौशल्य.",
+    notesLead:"कोणत्याही विषयावर तपशीलवार नोट्स तयार करा. विषय व खोली निवडा; AI शिक्षक तुमच्या भाषेत लिहील.",
+    notesTopic:"विषय",notesDepth:"खोली",depthQuick:"झटपट उजळणी",depthStd:"मानक नोट्स",depthDeep:"सखोल अभ्यास",
+    genNotes:"नोट्स तयार करा",casesLead:"वास्तविक क्लायंट परिस्थिती तयार करा, मुद्दे ओळखा आणि नमुना विश्लेषण पाहा.",
+    genCase:"सराव केस तयार करा",revealModel:"नमुना विश्लेषण पाहा",askLabel:"या विभागाबद्दल AI शिक्षकाला विचारा",askPlaceholder:"उदा. संमतीबाबत भारताचा DPDP कायदा GDPR पेक्षा कसा वेगळा आहे?",ask:"विचारा",
+    quizLeadTitle:"विभाग परीक्षा",quizLeadDesc:(n,p)=>`${n} प्रश्न · ${p}% ने उत्तीर्ण. उत्तीर्ण होईपर्यंत पुन्हा देऊ शकता.`,
+    startQuiz:"परीक्षा सुरू करा",submitQuiz:"उत्तरे सबमिट करा",retake:"पुन्हा परीक्षा द्या",
+    youScored:"तुमचे गुण",passMsg:"उत्तीर्ण — पुढील विभाग अनलॉक",failMsg:"अजून नाही — उजळणी करून पुन्हा द्या",
+    nextVert:"पुढील विभाग →",backToPath:"← मार्गावर परत",reviewNotes:"AI नोट्स पाहा",
+    selectAll:"सबमिट करण्यापूर्वी प्रत्येक प्रश्नाचे उत्तर द्या.",
+    aiNote:"Claude (claude-sonnet-4-6) द्वारे थेट तयार. विश्वास ठेवण्यापूर्वी मूळ स्रोत तपासा.",
+    aiErr:"AI शिक्षकाशी संपर्क होऊ शकला नाही. Claude.ai प्रिव्ह्यूमध्ये हे आपोआप चालते; Base44 साठी CONFIG मध्ये API की टाका. तोपर्यंत अभ्यासक्रम, कौशल्ये व परीक्षा ऑफलाइन चालतात.",
+    thinking:"लिहीत आहे",certEyebrow:"तुमचे प्रमाणपत्र जारी करा",
+    certName:"तुमचे पूर्ण नाव टाका",genCert:"प्रमाणपत्र तयार करा",
+    certTitle:"तंत्रज्ञान वकील",certSub:"पाया स्तर · भारत + अमेरिका तुलनात्मक चौकट",
+    certThis:"हे प्रमाणित करते की",certBody:"यांनी सर्व दहा विशेष कायदा विभाग यशस्वीपणे पूर्ण केले आहेत, प्रत्येक परीक्षा ७०% किंवा अधिक गुणांनी उत्तीर्ण.",
+    certDate:"जारी दिनांक",certId:"पडताळणी क्रमांक",certIssuer:"जारीकर्ता",printCert:"⬇ प्रमाणपत्र जतन / प्रिंट करा",
+    needName:"कृपया आधी नाव टाका.",toastPassed:(t)=>`✓ ${t} उत्तीर्ण — पुढील विभाग अनलॉक!`,
+    toastFail:"सुरू ठेवा — नोट्स पाहून पुन्हा द्या.",toastCert:"🎓 सर्व विभाग पूर्ण! प्रमाणपत्र अनलॉक.",
+    toastBadge:(t)=>`⚖️ ${t} मध्ये न्यायालय बॅज मिळाला!`,
+    footer:"विधिलिखित AI Tech — एक शिकण्याचे साधन, कायदेशीर सल्ला किंवा बार-मान्य पात्रता नाही.<br>अभ्यासक्रम व वेतन माहिती सार्वजनिक डेटावर आधारित · भारत + अमेरिका.<br><b>एका AI वकिलाचे अंतर्दृष्टी.</b>"},
+  hi:{brand:"विधिलिखित AI Tech",heroEyebrow:"एक AI वकील की अंतर्दृष्टि · १० वर्टिकल · भारत + अमेरिका",
+    heroTitle:'<span class="hl">टेक</span> वकील बनें',
+    heroLede:"एक सामान्य कानूनी प्रैक्टिस को तकनीकी-कानून करियर में बदलें. दस विशेष वर्टिकल — हर एक में पाठ्यक्रम, AI-निर्मित नोट्स, वास्तविक केस परिदृश्य और परीक्षा. उत्तीर्ण हों और आगे बढ़ें. सभी दस पूरे करके प्रमाणपत्र पाएं.",
+    chip1:"⏱ हर वर्टिकल <b>२–३ दिन</b>",chip2:"🎯 उत्तीर्ण <b>७०%</b>",chip3:"⚖️ <b>भारत + अमेरिका</b>",chip4:"🤖 लाइव <b>AI ट्यूटर</b>",
+    mapTitle:"रूपांतरण पथ",mapCount:(d)=>`${d} / ${VERTICALS.length} पूर्ण`,
+    certCtaTitle:"🏆 अंतिम प्रमाणपत्र",certCtaText:'सभी दस वर्टिकल पूरे करें और "प्रमाणित तकनीकी वकील (फाउंडेशन)" प्रमाणपत्र अनलॉक करें.',
+    certCtaLocked:"लॉक — सभी वर्टिकल पूरे करें",certCtaReady:"🎓 प्रमाणपत्र प्राप्त करें",
+    back:"पथ पर वापस",vertical:"वर्टिकल",
+    tSyllabus:"पाठ्यक्रम",tSkills:"कौशल",tNotes:"AI नोट्स",tCases:"अभ्यास केस",tCourt:"न्यायालय",tQuiz:"परीक्षा",
+    courtLead:"एक लाइव वर्चुअल कोर्ट में उतरें. AI एक वास्तविक केस बनाता है, आपको बचाव या अभियोजन पक्ष बनाता है, फिर पीठ और विरोधी वकील आपसे जिरह करते हैं. बहस करें, केस समाप्त करें और कोर्टरूम बैज पाएं.",
+    enterCourt:"न्यायालय में प्रवेश करें",roleDefence:"आप: बचाव पक्ष वकील",rolePros:"आप: अभियोजन / याचिकाकर्ता",
+    youLabel:"आप",courtAi:"पीठ व विरोधी वकील",
+    argPlaceholder:"अपनी दलील दें या पीठ को उत्तर दें — धाराएं व मामले उद्धृत करें…",
+    submitArg:"दलील प्रस्तुत करें",restCase:"केस समाप्त करें ▸ फैसला",newCase:"नया केस",
+    roundOf:(r,n)=>`राउंड ${r} / ${n}`,verdictTitle:"फैसला",courtScoreLbl:"वकालत अंक",
+    courtPass:"फैसला आपके पक्ष में — मजबूत पैरवी",courtFail:"पीठ आश्वस्त नहीं हुई — समीक्षा कर पुनः प्रयास करें",
+    badgeEarned:"कोर्टरूम बैज प्राप्त",
+    locked:"लॉक — पिछली परीक्षा उत्तीर्ण करें",tapToStart:"खोलने के लिए टैप करें",passedTag:"उत्तीर्ण",inProgress:"खोलें",
+    syllabusLead:"२–३ दिन का संरचित पथ. AI नोट्स के लिए किसी भी विषय पर टैप करें.",
+    skillsLead:"इस वर्टिकल के लिए आवश्यक हर कौशल — मूल कानून, तकनीकी साक्षरता, प्रक्रिया और पेशेवर कौशल.",
+    notesLead:"किसी भी विषय पर विस्तृत नोट्स बनाएं. विषय और गहराई चुनें; AI ट्यूटर आपकी भाषा में लिखेगा.",
+    notesTopic:"विषय",notesDepth:"गहराई",depthQuick:"त्वरित सारांश",depthStd:"मानक नोट्स",depthDeep:"गहन अध्ययन",
+    genNotes:"नोट्स बनाएं",casesLead:"वास्तविक क्लाइंट परिदृश्य बनाएं, मुद्दे पहचानें और मॉडल विश्लेषण देखें.",
+    genCase:"अभ्यास केस बनाएं",revealModel:"मॉडल विश्लेषण देखें",askLabel:"इस वर्टिकल के बारे में AI ट्यूटर से पूछें",askPlaceholder:"उदा. सहमति पर भारत का DPDP अधिनियम GDPR से कैसे अलग है?",ask:"पूछें",
+    quizLeadTitle:"वर्टिकल परीक्षा",quizLeadDesc:(n,p)=>`${n} प्रश्न · ${p}% पर उत्तीर्ण. उत्तीर्ण होने तक दोबारा दे सकते हैं.`,
+    startQuiz:"परीक्षा शुरू करें",submitQuiz:"उत्तर सबमिट करें",retake:"दोबारा परीक्षा दें",
+    youScored:"आपके अंक",passMsg:"उत्तीर्ण — अगला वर्टिकल अनलॉक",failMsg:"अभी नहीं — समीक्षा कर दोबारा दें",
+    nextVert:"अगला वर्टिकल →",backToPath:"← पथ पर वापस",reviewNotes:"AI नोट्स देखें",
+    selectAll:"सबमिट करने से पहले हर प्रश्न का उत्तर दें.",
+    aiNote:"Claude (claude-sonnet-4-6) द्वारा लाइव निर्मित. भरोसा करने से पहले मूल स्रोत जांचें.",
+    aiErr:"AI ट्यूटर से संपर्क नहीं हो सका. Claude.ai प्रीव्यू में यह स्वतः काम करता है; Base44 के लिए CONFIG में API key डालें. तब तक पाठ्यक्रम, कौशल और परीक्षाएं ऑफलाइन चलती हैं.",
+    thinking:"लिख रहा है",certEyebrow:"अपना प्रमाणपत्र जारी करें",
+    certName:"अपना पूरा नाम दर्ज करें",genCert:"प्रमाणपत्र बनाएं",
+    certTitle:"तकनीकी वकील",certSub:"फाउंडेशन ट्रैक · भारत + अमेरिका तुलनात्मक ढांचा",
+    certThis:"यह प्रमाणित करता है कि",certBody:"ने सभी दस विशेष कानून वर्टिकल सफलतापूर्वक पूरे किए, हर परीक्षा ७०% या अधिक अंकों से उत्तीर्ण.",
+    certDate:"जारी दिनांक",certId:"सत्यापन ID",certIssuer:"जारीकर्ता",printCert:"⬇ प्रमाणपत्र सहेजें / प्रिंट करें",
+    needName:"कृपया पहले नाम दर्ज करें.",toastPassed:(t)=>`✓ ${t} उत्तीर्ण — अगला वर्टिकल अनलॉक!`,
+    toastFail:"जारी रखें — नोट्स देखकर दोबारा दें.",toastCert:"🎓 सभी वर्टिकल पूर्ण! प्रमाणपत्र अनलॉक.",
+    toastBadge:(t)=>`⚖️ ${t} में कोर्टरूम बैज प्राप्त!`,
+    footer:"विधिलिखित AI Tech — एक शिक्षण उपकरण, कानूनी सलाह या बार-मान्यता प्राप्त योग्यता नहीं.<br>पाठ्यक्रम व वेतन डेटा सार्वजनिक स्रोतों पर आधारित · भारत + अमेरिका.<br><b>एक AI वकील की अंतर्दृष्टि.</b>"}
+};
+const LANGNAME={en:"English",mr:"Marathi (मराठी)",hi:"Hindi (हिन्दी)"};
+let lang='en';
+const t=(k,...a)=>{const v=T[lang][k];return typeof v==='function'?v(...a):v};
+
+/* =====================================================================
+   COURSE DATA — 10 verticals. Skills are comprehensive & categorized.
+   Syllabus is a 2–3 day structured path. MCQ bank gates progression.
+   ===================================================================== */
+const VERTICALS=[
+{id:"ip",title:"Intellectual Property Attorney",dom:"Patent · Trademark · Copyright · Trade Secret",
+ s1:"$156K",sm:"$199K+",
+ ov:"Protects the intangible assets that give a tech company its moat — inventions, brands, code and know-how — across prosecution (obtaining rights) and enforcement (litigation, licensing, IP due diligence).",
+ skills:{
+   law:["Patentability doctrine — novelty, inventive step, industrial application","Software/algorithm subject-matter limits — <b>US §101 (Alice)</b> vs <b>India §3(k) + CRI Guidelines</b>","Trademark law — distinctiveness, deceptive similarity, well-known marks, passing off (Trade Marks Act 1999 / Lanham Act)","Copyright in software — programs as literary works, §2(o); fair dealing vs US fair use","Trade secret protection — DTSA (US) vs contract/equity route (India)","Design rights & GI basics"],
+   tech:["Reading invention disclosures & claim charts","System architecture, APIs & algorithms literacy","Prior-art & patent-landscape search strategy","Understanding software vs hardware claim scope"],
+   proc:["USPTO / IPO filing & prosecution practice","PCT and Madrid Protocol routes","Opposition, rectification & cancellation proceedings","Litigation before HC IP Divisions (post-IPAB abolition)","Office-action response drafting"],
+   craft:["Claim & specification drafting precision","Portfolio strategy — file / hold / trade-secret decisions","Persuasive written advocacy","Licensing & assignment negotiation","Client IP-strategy counselling"]},
+ syllabus:[
+  {day:"Day 1",title:"Foundations of IP",mods:[
+    {t:"The four IP rights",d:"Patents, trademarks, copyright, trade secrets — what each protects and for how long.",topics:["Patent term & rights","Trademark function","Copyright subsistence","Trade secret basics"]},
+    {t:"Patentability & exclusions",d:"Novelty, inventive step, industrial application; software exclusions in both systems.",topics:["Alice/Mayo §101","India §3(k)","CRI Guidelines","Inventive step tests"]}]},
+  {day:"Day 2",title:"Trademarks, Copyright & Trade Secrets",mods:[
+    {t:"Trademark practice",d:"Registration, distinctiveness spectrum, infringement and passing off.",topics:["Distinctiveness spectrum","Deceptive similarity","Well-known marks","Passing off"]},
+    {t:"Copyright in technology",d:"Software, databases, UI; fair dealing vs fair use; AI training-data tension.",topics:["Software as literary work","Fair dealing §52","US fair use factors","DRM & §65A"]}]},
+  {day:"Day 3",title:"Prosecution, Enforcement & Strategy",mods:[
+    {t:"Filing & prosecution",d:"USPTO/IPO workflow, PCT, Madrid; responding to office actions.",topics:["PCT route","Madrid Protocol","Office actions","Examination report"]},
+    {t:"Enforcement & portfolio strategy",d:"Oppositions, litigation forums, and when to choose secrecy over filing.",topics:["IP Division litigation","Opposition strategy","Portfolio audit","Licensing structures"]}]}],
+ mcqs:[
+  {q:"In India, software 'per se' is excluded from patentability under which provision?",o:["Section 3(d)","Section 3(k)","Section 25","Section 53"],a:1,e:"Section 3(k) of the Patents Act 1970 excludes a mathematical or business method, computer programme per se, or algorithms."},
+  {q:"The US case central to software-patent subject-matter eligibility is:",o:["Alice Corp. v. CLS Bank","Roe v. Wade","Carlill v. Carbolic","Donoghue v. Stevenson"],a:0,e:"Alice (2014) established the two-step framework for abstract-idea eligibility under 35 U.S.C. §101."},
+  {q:"Under the Indian Copyright Act 1957, a computer programme is protected as a:",o:["Cinematograph film","Literary work","Artistic work","Sound recording"],a:1,e:"Section 2(o) classifies computer programmes as literary works."},
+  {q:"Which route allows a single international trademark application across multiple countries?",o:["PCT","Madrid Protocol","Berne Convention","TRIPS"],a:1,e:"The Madrid Protocol provides a centralized international trademark filing system; PCT is for patents."},
+  {q:"After the Tribunals Reforms Act 2021, Indian IP appeals (formerly IPAB) are now heard by:",o:["Supreme Court only","High Court IP Divisions","District Courts","The Registrar"],a:1,e:"The IPAB was abolished and its functions transferred to High Courts, several of which set up dedicated IP Divisions."},
+  {q:"Trade secret protection in India primarily rests on:",o:["A dedicated Trade Secrets Act","Contract and equitable principles","The Patents Act","The Designs Act"],a:1,e:"India has no standalone trade-secret statute; protection is via contract (NDAs) and common-law/equitable confidence."}]},
+
+{id:"privacy",title:"Data Privacy & Cybersecurity Attorney",dom:"Data Protection · Cybersecurity · Breach Response",
+ s1:"$110K",sm:"$178K+",
+ ov:"Governs the lifecycle of personal data — collection, processing, transfer and breach — plus the security duties around it. Heavily preventive: build compliance before regulators arrive; manage incident response when they do.",
+ skills:{
+   law:["<b>GDPR</b> — lawful bases, data-subject rights, DPIAs, transfers post-Schrems II","<b>India DPDP Act 2023</b> — consent, Significant Data Fiduciaries, Data Protection Board","IT Act 2000 + SPDI Rules 2011; CERT-In 6-hour breach reporting","US patchwork — CCPA/CPRA, HIPAA, GLBA, COPPA, FTC §5","AI & biometric data privacy; automated-decision limits"],
+   tech:["Encryption fundamentals","Anonymization vs pseudonymization (and the legal difference)","Security frameworks — ISO 27001, NIST CSF","Incident-response vocabulary for working with forensics"],
+   proc:["Breach notification timelines & regulator filings","DPIA / DPA drafting","Cross-border transfer mechanisms (SCCs, adequacy)","Regulatory investigation handling","Records of processing (RoPA)"],
+   craft:["Translating technical risk into board-level legal risk","Privacy-policy & notice drafting","Crisis composure during breaches","Vendor & sub-processor risk assessment","Privacy-by-design advisory"]},
+ syllabus:[
+  {day:"Day 1",title:"Data Protection Foundations",mods:[
+    {t:"Core concepts",d:"Personal data, processing, controller/fiduciary vs processor, lawful bases.",topics:["Personal vs sensitive data","Controller vs processor","Lawful bases","Purpose limitation"]},
+    {t:"The DPDP Act 2023",d:"India's consent architecture, SDF duties, Data Protection Board powers.",topics:["Consent & notice","Data Principal rights","Significant Data Fiduciary","DPB enforcement"]}]},
+  {day:"Day 2",title:"GDPR, Transfers & Cybersecurity",mods:[
+    {t:"GDPR & global transfers",d:"Rights, DPIAs, and cross-border transfer after Schrems II.",topics:["Data-subject rights","DPIA triggers","SCCs","Adequacy decisions"]},
+    {t:"Cybersecurity & breach",d:"IT Act, CERT-In directions, incident response and reporting.",topics:["CERT-In 6-hour rule","ISO 27001","Incident response","Breach notification"]}]},
+  {day:"Day 3",title:"Compliance Programs & AI",mods:[
+    {t:"Building a compliance program",d:"RoPA, DPAs, vendor management, privacy-by-design.",topics:["RoPA","DPA clauses","Vendor diligence","Privacy by design"]},
+    {t:"AI & biometric privacy",d:"Profiling, facial recognition, training-data and automated decisions.",topics:["Automated decisions","Biometric data","Training data","Profiling limits"]}]}],
+ mcqs:[
+  {q:"India's principal data-protection statute enacted in 2023 is the:",o:["Personal Data Protection Bill","Digital Personal Data Protection Act","Information Technology Act","Data Privacy Code"],a:1,e:"The Digital Personal Data Protection Act, 2023 is India's first comprehensive personal-data law."},
+  {q:"CERT-In's 2022 directions require reporting certain cyber incidents within:",o:["72 hours","6 hours","24 hours","30 days"],a:1,e:"CERT-In mandates reporting of specified incidents within 6 hours of noticing them."},
+  {q:"Under GDPR, the case invalidating the EU-US Privacy Shield was:",o:["Schrems II","Google Spain","Lindqvist","Wirtschaftsakademie"],a:0,e:"Schrems II (C-311/18) invalidated Privacy Shield and tightened SCC reliance."},
+  {q:"A DPIA (Data Protection Impact Assessment) is primarily used to:",o:["Register a trademark","Assess risks of high-risk processing","File a patent","Report taxes"],a:1,e:"A DPIA evaluates and mitigates risks to data subjects before high-risk processing begins."},
+  {q:"Under the DPDP Act, an entity handling large/high-risk volumes of data may be designated a:",o:["Data Principal","Significant Data Fiduciary","Consent Manager","Adjudicating Officer"],a:1,e:"Significant Data Fiduciaries carry extra duties: DPO appointment, audits, and DPIAs."},
+  {q:"Pseudonymized data differs from anonymized data because pseudonymized data:",o:["Cannot ever be re-identified","Can be re-identified with additional information","Is always public","Is exempt from all law"],a:1,e:"Pseudonymized data remains personal data because re-identification is possible with a key; truly anonymized data falls outside scope."}]},
+
+{id:"contracts",title:"Commercial Contracts Attorney",dom:"Tech Transactions · SaaS · Licensing",
+ s1:"$120K",sm:"$171K+",
+ ov:"The transactional engine of tech business — drafts and negotiates the agreements through which technology is bought, sold, licensed and serviced: SaaS, cloud, MSAs, vendor and procurement deals.",
+ skills:{
+   law:["Contract fundamentals — formation, consideration, remedies (Indian Contract Act 1872 / common law)","Warranty & indemnity architecture","Limitation-of-liability drafting and enforceability limits","IP licensing — scope, exclusivity, sublicensing, ownership of improvements","Open-source license compliance (GPL copyleft risk)","Data-processing & export-control clause flow-downs"],
+   tech:["Deployment models — SaaS vs on-prem vs hybrid","APIs & integration basics","SLA mechanics — uptime, service credits","Understanding what the technology actually does"],
+   proc:["MSA + order-form structuring","Acceptance testing & milestones","Termination, transition assistance & exit","Audit rights","Renewal & change-control processes"],
+   craft:["Negotiation strategy & issue-prioritisation","Drafting economy — precise risk allocation","Cross-functional coordination (finance, engineering, sales)","Commercial pragmatism — close deals safely","Playbook & fallback-position design"]},
+ syllabus:[
+  {day:"Day 1",title:"Contract & Licensing Foundations",mods:[
+    {t:"Contract architecture",d:"Formation, key clauses, risk-allocation skeleton of a tech agreement.",topics:["Formation","Warranties","Indemnities","Limitation of liability"]},
+    {t:"IP licensing",d:"Scope, exclusivity, sublicensing, ownership of derivatives and improvements.",topics:["License scope","Exclusivity","Improvements ownership","Open-source/GPL"]}]},
+  {day:"Day 2",title:"SaaS, Cloud & SLAs",mods:[
+    {t:"SaaS & cloud agreements",d:"Subscription terms, data clauses, subprocessors, localization, exit.",topics:["Subscription terms","Data processing addendum","Subprocessor flow-down","Data portability"]},
+    {t:"Service levels",d:"Uptime commitments, service credits, acceptance and remedies.",topics:["Uptime SLA","Service credits","Acceptance testing","Remedies"]}]},
+  {day:"Day 3",title:"Negotiation & Lifecycle",mods:[
+    {t:"Negotiation strategy",d:"Which points to fight, fallback positions, and playbooks.",topics:["Issue triage","Fallback positions","Playbooks","Redlining"]},
+    {t:"Contract lifecycle",d:"Renewals, change control, termination and transition assistance.",topics:["Renewals","Change control","Termination","Transition assistance"]}]}],
+ mcqs:[
+  {q:"The principal statute governing contracts in India is the:",o:["Sale of Goods Act 1930","Indian Contract Act 1872","Specific Relief Act 1963","Companies Act 2013"],a:1,e:"The Indian Contract Act, 1872 governs formation, performance and breach of contracts."},
+  {q:"A 'limitation of liability' clause primarily serves to:",o:["Transfer IP ownership","Cap or exclude a party's financial exposure","Define the subscription term","Grant a license"],a:1,e:"It caps/excludes liability, though enforceability has limits (e.g., for gross negligence or statutory carve-outs)."},
+  {q:"GPL is a type of license that is notably:",o:["Proprietary and closed","Copyleft, with reciprocal obligations","Public domain with no terms","A trademark license"],a:1,e:"GPL's copyleft requires derivative works distributed under it to also be licensed under GPL — a key diligence risk."},
+  {q:"In a SaaS agreement, a 'service credit' is typically a remedy for:",o:["IP infringement","Failure to meet uptime/SLA targets","Late payment by the vendor","Breach of confidentiality"],a:1,e:"Service credits compensate the customer when the provider misses agreed service levels."},
+  {q:"A Data Processing Addendum (DPA) is usually required because of:",o:["Tax law","Data-protection law (e.g., GDPR/DPDP)","Patent law","Competition law"],a:1,e:"Data-protection laws require controller-processor terms governing how personal data is handled."},
+  {q:"'Transition assistance' provisions are most important at which stage?",o:["Formation","Termination/exit","Negotiation","Renewal pricing"],a:1,e:"They ensure orderly migration of data and services when a contract ends."}]},
+
+{id:"emerging",title:"Emerging Technology & AI Attorney",dom:"AI · Robotics · Autonomous Systems",
+ s1:"$104K",sm:"$183K+",
+ ov:"The frontier specialization. Advises clients whose products outrun existing legal categories — foundation-model developers, robotics, autonomous vehicles. Defining feature: novel risk assessment where no precedent exists.",
+ skills:{
+   law:["<b>EU AI Act</b> — risk tiers, GPAI duties, prohibited practices","US approach — NIST AI RMF, executive orders, FTC, state laws (e.g., Colorado AI Act)","India — no horizontal AI law; MeitY advisories, DPDP intersection, IndiaAI Mission","AI & copyright — training data (NYT v OpenAI; ANI v OpenAI, Delhi HC)","AI authorship/inventorship — Thaler/DABUS line","Algorithmic liability — product liability vs negligence framing"],
+   tech:["How ML works — training vs inference, fine-tuning, RAG","Model weights as assets; open-weight vs closed licensing","Why 'is training reproduction?' turns on technical facts","Evaluations, red-teaming & safety basics","Autonomy levels & sensor/decision stacks"],
+   proc:["AI governance & risk-classification frameworks","Model & data documentation (model cards, datasheets)","Regulatory consultation & policy submissions","Impact assessments for high-risk AI","Incident & harm reporting design"],
+   craft:["First-principles analysis under legal uncertainty","Comfort advising where law is unsettled","Policy engagement & white-paper writing","Two-to-three-year regulatory anticipation","Translating between engineers and regulators"]},
+ syllabus:[
+  {day:"Day 1",title:"AI Law Foundations",mods:[
+    {t:"How AI works for lawyers",d:"Training, inference, fine-tuning, RAG, model weights — enough to reason about the law.",topics:["Training vs inference","Fine-tuning","RAG","Model weights"]},
+    {t:"Global AI regulation map",d:"EU AI Act tiers, US frameworks, India's advisory-led approach.",topics:["EU AI Act risk tiers","GPAI duties","NIST AI RMF","MeitY advisories"]}]},
+  {day:"Day 2",title:"AI, IP & Liability",mods:[
+    {t:"AI and copyright",d:"Training-data disputes, output authorship, fair use/fair dealing battles.",topics:["NYT v OpenAI","ANI v OpenAI","Thaler/DABUS","Output ownership"]},
+    {t:"Algorithmic liability",d:"Product liability vs negligence for autonomous and AI systems; bias claims.",topics:["Product liability","Negligence framing","Autonomous vehicles","Bias/discrimination"]}]},
+  {day:"Day 3",title:"AI Governance in Practice",mods:[
+    {t:"Building AI governance",d:"Risk classification, model documentation, impact assessments.",topics:["Risk classification","Model cards","AI impact assessment","Red-teaming"]},
+    {t:"Policy & frontier issues",d:"Engaging regulators; anticipating where the law is heading.",topics:["Policy submissions","Frontier safety","Agentic AI","Liability futures"]}]}],
+ mcqs:[
+  {q:"The EU AI Act classifies AI systems primarily by:",o:["Company size","Risk level","Country of origin","Model size"],a:1,e:"It uses a risk-based tiering: unacceptable (prohibited), high, limited, and minimal risk."},
+  {q:"The DABUS cases concern whether an AI can be named as:",o:["A trademark owner","An inventor/author","A company director","A data fiduciary"],a:1,e:"Thaler's DABUS applications tested AI inventorship/authorship — largely rejected across jurisdictions requiring a human."},
+  {q:"India's current approach to horizontal AI regulation is best described as:",o:["A comprehensive AI Act in force","Advisory/principle-led, no horizontal statute yet","An outright ban on AI","Identical to the EU AI Act"],a:1,e:"India relies on MeitY advisories, the DPDP Act's data overlap, and the IndiaAI Mission rather than a standalone AI law."},
+  {q:"A core copyright question in AI training litigation is whether training amounts to:",o:["Defamation","Reproduction of protected works","Breach of contract","Money laundering"],a:1,e:"Cases like NYT v OpenAI turn on whether ingesting works for training is infringing reproduction or fair use/fair dealing."},
+  {q:"The NIST AI Risk Management Framework is best described as:",o:["A binding US federal statute","A voluntary risk-management framework","An EU regulation","A treaty"],a:1,e:"The NIST AI RMF is voluntary guidance for managing AI risks, influential but not itself law."},
+  {q:"'GPAI' obligations under the EU AI Act apply to:",o:["General-purpose AI models","Government procurement","Global patent applications","Green-power AI"],a:0,e:"GPAI = general-purpose AI models, which carry transparency and documentation duties."}]},
+
+{id:"antitrust",title:"Tech Antitrust Attorney",dom:"Competition · Mergers · Platform Regulation",
+ s1:"$150K",sm:"$210K+",
+ ov:"Handles competition issues for tech companies — merger clearance, abuse-of-dominance, and the platform-regulation wave. Among the highest-stakes, highest-profile tech practices.",
+ skills:{
+   law:["Anticompetitive agreements & abuse of dominance (Competition Act 2002 §§3–4 / Sherman & Clayton Acts)","Merger control — §§5–6 + 2023 deal-value threshold / HSR process","Platform regulation — EU DMA gatekeepers; India's proposed Digital Competition Bill (SSDEs)","Leniency/settlement regimes","Vertical restraints & self-preferencing doctrine"],
+   tech:["Network effects & multi-sided platforms","Zero-price markets & data as a barrier","Self-preferencing & ranking mechanics","Killer-acquisition theory"],
+   proc:["Merger notification & clearance strategy","Investigation & dawn-raid management","Remedy design (structural vs behavioural)","Economic-evidence handling","Multi-jurisdiction coordination"],
+   craft:["Economic fluency — working with expert economists","Large-scale, document-heavy litigation management","Merger advocacy & timing strategy","Public/political awareness on high-profile matters","Narrative-building from complex evidence"]},
+ syllabus:[
+  {day:"Day 1",title:"Competition Law Foundations",mods:[
+    {t:"Core prohibitions",d:"Anticompetitive agreements and abuse of dominance under both systems.",topics:["§3 agreements","§4 abuse of dominance","Sherman Act","Rule of reason"]},
+    {t:"Digital-market economics",d:"Network effects, multi-sided platforms, data and zero-price markets.",topics:["Network effects","Multi-sided platforms","Zero-price markets","Data as barrier"]}]},
+  {day:"Day 2",title:"Mergers & Platform Regulation",mods:[
+    {t:"Merger control",d:"Notification thresholds, the 2023 deal-value test, clearance and remedies.",topics:["Deal-value threshold","Notification","Remedies","HSR process"]},
+    {t:"Platform regulation",d:"EU DMA gatekeepers and India's proposed Digital Competition Bill.",topics:["DMA gatekeepers","Ex-ante rules","SSDEs","Self-preferencing"]}]},
+  {day:"Day 3",title:"Enforcement & Strategy",mods:[
+    {t:"Investigations",d:"CCI/agency probes, dawn raids, and document management.",topics:["Dawn raids","CCI investigations","Leniency","Evidence handling"]},
+    {t:"Landmark tech cases",d:"Google Android/Play Store, WhatsApp privacy probe, ad-tech matters.",topics:["Google Android","Play Store case","WhatsApp probe","Ad-tech cases"]}]}],
+ mcqs:[
+  {q:"India's competition statute is the:",o:["MRTP Act 1969","Competition Act 2002","Companies Act 2013","Consumer Protection Act 2019"],a:1,e:"The Competition Act, 2002 replaced the MRTP Act and is enforced by the CCI."},
+  {q:"The 2023 amendment to India's competition law added a new merger trigger based on:",o:["Number of employees","Deal value","Company age","Export volume"],a:1,e:"A deal-value threshold was introduced to capture digital acquisitions that escaped asset/turnover tests."},
+  {q:"The EU Digital Markets Act regulates large platforms designated as:",o:["Gatekeepers","Fiduciaries","Intermediaries","Processors"],a:0,e:"The DMA imposes ex-ante obligations on 'gatekeeper' platforms."},
+  {q:"'Self-preferencing' refers to a platform:",o:["Lowering all prices","Favouring its own products/services in ranking","Sharing data with rivals","Exiting a market"],a:1,e:"Self-preferencing — ranking one's own offerings above rivals' — is a central modern abuse-of-dominance theory."},
+  {q:"India's body that investigates and decides competition matters is the:",o:["SEBI","CCI","RBI","TRAI"],a:1,e:"The Competition Commission of India (CCI) enforces the Competition Act."},
+  {q:"A 'killer acquisition' theory describes buying a target mainly to:",o:["Enter a new country","Eliminate a nascent competitive threat","Raise capital","Hire engineers"],a:1,e:"It refers to acquiring a small/nascent rival to neutralise future competition — a key digital-merger concern."}]},
+
+{id:"startup",title:"Startup & Venture Capital Attorney",dom:"Incorporation · Fundraising · ESOPs",
+ s1:"$80K",sm:"$108K+",
+ ov:"The generalist-specialist who shepherds early-stage companies from incorporation through funding rounds to exit. Breadth is the point: corporate, fundraising, IP hygiene, employment and first-layer compliance.",
+ skills:{
+   law:["Corporate law — entity choice, governance, shareholder rights (Companies Act 2013)","Fundraising instruments — SAFEs, convertible notes, CCPS, priced rounds","FEMA & FDI pricing/sectoral rules for foreign investment","Venture terms — liquidation preference, anti-dilution, pro-rata, board, drag/tag","Founder/employment — vesting, IP assignment; §27 non-compete voidness in India","ESOP design under company law & tax"],
+   tech:["Understanding the product & business model","SaaS/marketplace metrics literacy","Cap-table mechanics","Data/IP asset mapping in diligence"],
+   proc:["Incorporation & DPIIT startup recognition","Term-sheet to definitive-docs process","Due-diligence management","Closing mechanics & conditions precedent","Regulatory filings (ROC, RBI/FEMA)"],
+   craft:["Versatility & speed — proportionate answers","Counselling first-time founders","Negotiating against repeat-player VC counsel","Entrepreneurial, business-partner mindset","Cap-table & dilution modelling judgment"]},
+ syllabus:[
+  {day:"Day 1",title:"Formation & Structuring",mods:[
+    {t:"Entity & governance",d:"Choosing the vehicle, founder arrangements, governance basics.",topics:["Entity selection","Founder agreements","Vesting & cliffs","DPIIT recognition"]},
+    {t:"IP & employment hygiene",d:"IP assignment, ESOPs, and the §27 non-compete limitation in India.",topics:["IP assignment","ESOP design","§27 non-compete","Confidentiality"]}]},
+  {day:"Day 2",title:"Fundraising",mods:[
+    {t:"Instruments",d:"SAFEs, convertible notes, CCPS and priced equity rounds.",topics:["SAFE","Convertible notes","CCPS","Priced rounds"]},
+    {t:"Venture deal terms",d:"Liquidation preference, anti-dilution, board, drag/tag, pro-rata.",topics:["Liquidation preference","Anti-dilution","Board composition","Drag/tag"]}]},
+  {day:"Day 3",title:"Cross-border & Closing",mods:[
+    {t:"FEMA & foreign investment",d:"FDI routes, pricing guidelines, sectoral caps.",topics:["FDI routes","Pricing guidelines","Sectoral caps","Reporting (FC-GPR)"]},
+    {t:"Diligence to close",d:"Term sheet, definitive documents, conditions precedent, closing.",topics:["Term sheet","Definitive docs","Conditions precedent","Closing mechanics"]}]}],
+ mcqs:[
+  {q:"The principal company-law statute in India is the:",o:["Companies Act 2013","Partnership Act 1932","LLP Act 2008","SEBI Act 1992"],a:0,e:"The Companies Act, 2013 governs incorporation and corporate governance in India."},
+  {q:"Under §27 of the Indian Contract Act, post-employment non-compete clauses are generally:",o:["Fully enforceable","Largely void as restraint of trade","Criminal offences","Mandatory"],a:1,e:"§27 voids agreements in restraint of trade; broad post-employment non-competes are usually unenforceable in India."},
+  {q:"A SAFE is best described as:",o:["A secured bank loan","An agreement for future equity","A trademark filing","A tax return"],a:1,e:"A SAFE (Simple Agreement for Future Equity) converts to shares on a future priced round."},
+  {q:"Foreign investment into an Indian startup is primarily regulated under:",o:["FEMA","TRAI rules","Copyright Act","IT Act"],a:0,e:"FEMA and the FDI policy govern pricing, routes and sectoral caps for foreign investment."},
+  {q:"A 'liquidation preference' in a VC term sheet determines:",o:["Board seats","Who gets paid first on exit and how much","The company name","Tax rate"],a:1,e:"It sets investors' priority and multiple on distribution of exit proceeds."},
+  {q:"DPIIT recognition can give an Indian startup access to:",o:["A banking license","Tax and compliance benefits","A patent grant","A trademark"],a:1,e:"DPIIT 'Startup India' recognition unlocks tax exemptions, easier compliance and other benefits."}]},
+
+{id:"ecommerce",title:"E-Commerce & Media Attorney",dom:"Platforms · Content · Consumer Protection",
+ s1:"$95K",sm:"$147K+",
+ ov:"The lawyer for businesses that operate as digital platforms — marketplaces, streaming, social media, ad-driven media. Centres on terms of service, content licensing, moderation policy and consumer-protection compliance.",
+ skills:{
+   law:["Intermediary safe harbours — IT Act §79 + IT Rules 2021 (India) / §230 (US)","Consumer protection — CPA 2019, E-Commerce Rules 2020, dark-pattern rules / FTC rules","Content licensing & digital media rights","Takedown practice — Indian copyright takedown / DMCA notice-and-takedown","Clickwrap/browsewrap enforceability","Advertising standards — ASCI codes, influencer disclosure"],
+   tech:["How platforms operate — recommendation systems, ad stacks, UGC pipelines","Content-moderation tooling","Payments & checkout flows","Analytics & tracking basics"],
+   proc:["Drafting ToS, privacy & community guidelines","Grievance-officer & SSMI compliance (IT Rules)","Notice-and-takedown workflows","Pre-launch product/legal review","Regulatory response (CCPA/consumer authority)"],
+   craft:["Risk-assessed product counselling","Consumer-facing drafting clarity","Balancing safe-harbour vs brand/expression","Platform-savvy versatility","Crisis & content-policy judgment"]},
+ syllabus:[
+  {day:"Day 1",title:"Platform Liability",mods:[
+    {t:"Intermediary safe harbours",d:"IT Act §79, due-diligence conditions, and the US §230 comparison.",topics:["§79 safe harbour","Due-diligence conditions","§230 (US)","Loss of immunity"]},
+    {t:"IT Rules 2021",d:"Grievance officers, SSMI duties, and the digital-media ethics code.",topics:["Grievance officer","SSMI tier","Traceability","Ethics code"]}]},
+  {day:"Day 2",title:"Consumer Protection & E-Commerce",mods:[
+    {t:"E-Commerce Rules",d:"Marketplace vs inventory models, flash-sale and dark-pattern restrictions.",topics:["Marketplace vs inventory","Dark patterns","Flash sales","Country of origin"]},
+    {t:"Advertising & influencers",d:"ASCI codes, endorsement and disclosure obligations.",topics:["ASCI codes","Influencer disclosure","Misleading ads","Endorsement liability"]}]},
+  {day:"Day 3",title:"Content, Contracts & Drafting",mods:[
+    {t:"Content licensing & takedown",d:"Media rights, UGC, and notice-and-takedown workflows.",topics:["Content licensing","UGC rights","Takedown workflow","DMCA"]},
+    {t:"Consumer-facing contracts",d:"ToS, clickwrap/browsewrap enforceability, privacy notices.",topics:["Terms of service","Clickwrap","Browsewrap","Privacy notice"]}]}],
+ mcqs:[
+  {q:"In India, intermediary safe-harbour protection is provided by:",o:["Section 79 of the IT Act","Section 66A of the IT Act","Section 3(k) of the Patents Act","Section 27 of the Contract Act"],a:0,e:"§79 grants conditional immunity to intermediaries that observe due diligence; §66A was struck down in Shreya Singhal."},
+  {q:"The US equivalent shielding platforms from liability for user content is:",o:["Section 230","HIPAA","The DMCA only","GDPR"],a:0,e:"Section 230 of the Communications Decency Act broadly immunises platforms for third-party content."},
+  {q:"India's E-Commerce Rules 2020 fall under which statute?",o:["IT Act 2000","Consumer Protection Act 2019","Companies Act 2013","Competition Act 2002"],a:1,e:"They were notified under the Consumer Protection Act, 2019."},
+  {q:"'Dark patterns' refer to:",o:["Encrypted data","Deceptive interface designs that manipulate users","Night-mode UIs","Server outages"],a:1,e:"Dark patterns are manipulative UX designs; India's CCPA issued specific guidelines against them."},
+  {q:"A 'clickwrap' agreement is generally more enforceable than 'browsewrap' because:",o:["It is shorter","The user affirmatively clicks to assent","It needs no terms","It is oral"],a:1,e:"Clickwrap captures explicit assent (an 'I agree' click), strengthening enforceability over passive browsewrap."},
+  {q:"Significant Social Media Intermediaries under the IT Rules 2021 must appoint a:",o:["Patent agent","Grievance Officer","Auditor","Company Secretary"],a:1,e:"SSMIs must appoint a Grievance Officer (and other India-based officers) and meet added compliance duties."}]},
+
+{id:"fintech",title:"Fintech Attorney",dom:"Payments · Crypto · Digital Lending",
+ s1:"$105K",sm:"$160K+",
+ ov:"Sits at the intersection of financial regulation and technology — advising payment companies, crypto exchanges, lending platforms and embedded finance through one of the most densely regulated environments in tech law.",
+ skills:{
+   law:["Payments — PSS Act 2007, RBI PA/PG framework, UPI/NPCI rulebook, PPI directions (India) / money-transmitter & BSA (US)","Digital assets — SEC/CFTC classification & Howey (US); India's 30% VDA tax, 1% TDS, PMLA coverage","AML/KYC — FATF travel rule, RBI KYC Master Directions","Digital lending — RBI guidelines, FLDG limits, direct-disbursal rules","Banking-partnership / outsourcing rules"],
+   tech:["How payment rails move money — settlement, chargebacks, tokenization","Blockchain mechanics — custody, smart contracts, DeFi","API-banking architecture for embedded finance","On-chain vs off-chain data flows"],
+   proc:["Licensing & authorisation strategy (RBI/SEBI)","AML program & suspicious-transaction reporting","Regulatory sandbox participation","Audit & inspection handling","Product structuring for compliance"],
+   craft:["Navigating multiple overlapping regulators (RBI, SEBI, FIU-IND)","Risk-aware counselling on novel structures","Monitoring discipline — rules change monthly","Translating financial regulation for product teams","Regulatory-relationship management"]},
+ syllabus:[
+  {day:"Day 1",title:"Payments Regulation",mods:[
+    {t:"Payment systems",d:"PSS Act, RBI PA/PG framework, UPI/NPCI, prepaid instruments.",topics:["PSS Act 2007","PA/PG framework","UPI/NPCI","PPI directions"]},
+    {t:"AML / KYC",d:"FATF travel rule, RBI KYC Master Directions, STR reporting.",topics:["FATF travel rule","KYC directions","STR/CTR","FIU-IND"]}]},
+  {day:"Day 2",title:"Digital Assets & Crypto",mods:[
+    {t:"Crypto regulation",d:"SEC/CFTC classification, Howey test, India's tax & PMLA approach.",topics:["Howey test","SEC vs CFTC","30% VDA tax","1% TDS"]},
+    {t:"Blockchain & DeFi",d:"Custody, smart-contract enforceability, DeFi structures.",topics:["Custody","Smart contracts","DeFi","Stablecoins"]}]},
+  {day:"Day 3",title:"Lending & Embedded Finance",mods:[
+    {t:"Digital lending",d:"RBI Digital Lending Guidelines, FLDG limits, direct disbursal.",topics:["RBI DL Guidelines","FLDG","Direct disbursal","LSP rules"]},
+    {t:"Bank partnerships",d:"Co-lending, outsourcing rules, and embedded-finance API banking.",topics:["Co-lending","Outsourcing rules","API banking","Sandbox"]}]}],
+ mcqs:[
+  {q:"Payment systems in India are principally regulated under the:",o:["Payment and Settlement Systems Act 2007","IT Act 2000","SEBI Act 1992","Companies Act 2013"],a:0,e:"The PSS Act, 2007 empowers the RBI to regulate and supervise payment systems."},
+  {q:"The US test for whether a token is a security is the:",o:["Howey test","Alice test","Schrems test","Carlill test"],a:0,e:"SEC v. W.J. Howey Co. provides the 'investment contract' test applied to crypto-asset offerings."},
+  {q:"India taxes income from virtual digital assets (VDAs) at a flat rate of:",o:["10%","18%","30%","40%"],a:2,e:"Gains on VDAs are taxed at a flat 30% (plus surcharge/cess), with a 1% TDS on transfers."},
+  {q:"Under RBI Digital Lending Guidelines, loan disbursal and repayment must generally flow:",o:["Through the lending service provider's account","Directly between borrower and regulated lender","Via a foreign bank","Through cash only"],a:1,e:"Funds must move directly between the borrower and the regulated entity, not pool in an LSP/intermediary account."},
+  {q:"Since 2023, VDA service providers in India are covered under which anti-money-laundering law?",o:["PMLA","FEMA","IPC only","SARFAESI"],a:0,e:"Crypto/VDA businesses were brought under the Prevention of Money Laundering Act (PMLA) reporting obligations."},
+  {q:"'FLDG' in digital lending refers to:",o:["Foreign Lending Default Guarantee","First Loss Default Guarantee","Federal Loan Disbursal Gateway","Fixed Lending Deposit Guarantee"],a:1,e:"First Loss Default Guarantee — a credit-risk-sharing arrangement RBI caps (e.g., 5% of the portfolio)."}]},
+
+{id:"fashion",title:"Fashion Law Attorney",dom:"Brand · Design IP · Anti-Counterfeiting · Digital Fashion",
+ s1:"$90K",sm:"$145K+",
+ ov:"Protects fashion and luxury brands across the product lifecycle — design IP, brand protection, licensing and franchising, and anti-counterfeiting — increasingly at the digital edge of e-commerce, NFTs and virtual wearables, and AI-assisted design.",
+ skills:{
+   law:["Design protection — Designs Act 2000 (India) vs US design patents and the weak copyright protection for apparel","Trademark & trade dress — brand names, logos, get-up, well-known marks","Copyright in prints, textiles and fashion photography; fair dealing vs fair use","Anti-counterfeiting & passing off; customs/border (IPR) recordal","Licensing, franchising & designer collaboration agreements","Advertising, influencer & consumer-protection rules (ASCI codes, CPA 2019)"],
+   tech:["Digital fashion, NFTs & virtual wearables","E-commerce & marketplace mechanics for brands","AI-assisted and generative design — IP ownership questions","Authentication tech — blockchain track-and-trace against counterfeits"],
+   proc:["Brand IP registration & portfolio management","Cease-and-desist and infringement suits","Customs recordal & border enforcement","Supply-chain & manufacturing contracts","Sustainability / anti-greenwashing compliance"],
+   craft:["Brand-protection strategy across the product lifecycle","Negotiating licensing & collaboration deals","Running counterfeit-enforcement campaigns","Advising designers and creatives in plain language","Cross-border brand management"]},
+ syllabus:[
+  {day:"Day 1",title:"Foundations & Brand Protection",mods:[
+    {t:"Introduction to fashion law",d:"History and evolution, the fashion lawyer's role, and the legal touchpoints across the product lifecycle.",topics:["Fashion lawyer's role","Product lifecycle","Luxury vs mass market","Key legal issues"]},
+    {t:"Brand development & protection",d:"Trademarks, trade dress and get-up, logos, and domain names for fashion brands.",topics:["Trademarks","Trade dress","Well-known marks","Domain names"]}]},
+  {day:"Day 2",title:"Design, Copyright & Counterfeiting",mods:[
+    {t:"Protecting the fashion article",d:"Industrial designs (Designs Act 2000), copyright in prints/textiles, and the design–copyright–trademark overlap; the US apparel-copyright gap.",topics:["Designs Act 2000","Star Athletica (US)","Prints & textiles","Design vs copyright"]},
+    {t:"Anti-counterfeiting & enforcement",d:"Passing off, infringement suits, customs recordal, and product-liability/consumer angles.",topics:["Passing off","Customs recordal","Infringement suits","Product liability"]}]},
+  {day:"Day 3",title:"Business & Digital Fashion",mods:[
+    {t:"Licensing, franchising & collaborations",d:"Anatomy of a fashion licence, designer collaborations, and supply-chain/manufacturing contracts.",topics:["Fashion licence","Collaborations","Franchising","Manufacturing contracts"]},
+    {t:"Digital fashion & the future",d:"E-commerce, NFTs and virtual wearables, AI-assisted design, plus sustainability, greenwashing and ethics.",topics:["NFTs & wearables","AI-assisted design","E-commerce","Sustainability/greenwashing"]}]}],
+ mcqs:[
+  {q:"In India, the aesthetic shape or ornamentation of a garment or accessory is primarily protected by registration under the:",o:["Trade Marks Act 1999","Designs Act 2000","Patents Act 1970","Copyright Act 1957"],a:1,e:"Aesthetic, non-functional features of an article are registrable as industrial designs under the Designs Act 2000."},
+  {q:"'Trade dress' in fashion protects:",o:["The fabric's chemical composition","The overall look/get-up that identifies a product's source","The retail lease","The employee handbook"],a:1,e:"Trade dress covers a distinctive overall appearance (e.g., a signature design element) where it functions as a source identifier."},
+  {q:"A registered design in India is initially protected for:",o:["5 years","10 years (extendable by 5)","20 years","Life plus 60 years"],a:1,e:"The Designs Act 2000 grants an initial 10-year term, extendable by a further 5 years."},
+  {q:"In the US, the overall design of an everyday article of clothing is generally:",o:["Protected by copyright automatically","Not protected by copyright, except separable artistic elements","Protected for 95 years","Protected as a patent"],a:1,e:"US copyright excludes 'useful articles'; only conceptually separable artistic features qualify (Star Athletica) — a key India/US divergence."},
+  {q:"Selling counterfeit branded apparel is most directly actionable in India as:",o:["Patent infringement","Trademark infringement and passing off","Sedition","Breach of trust"],a:1,e:"Counterfeits infringe registered trademarks and amount to passing off; customs recordal can also block imports."},
+  {q:"Buying a fashion NFT (a digital-only garment) generally means the buyer:",o:["Owns the copyright in the design","Owns the token, not the underlying design IP unless licensed","Can mass-manufacture the physical item","Owns the brand's trademark"],a:1,e:"An NFT conveys the token; copyright/design rights stay with the creator unless expressly licensed or assigned."}]},
+
+{id:"aviation",title:"Aviation Law Attorney",dom:"Air Law · Liability · Safety & Security · Drones/UAS",
+ s1:"$110K",sm:"$170K+",
+ ov:"Covers the legal framework of civil aviation — international and domestic air law, carrier liability, safety, security and aircraft finance — and the fast-growing frontier of drones/UAS, autonomous systems, urban air mobility and aviation cybersecurity.",
+ skills:{
+   law:["International air law — Chicago Convention 1944, ICAO, airspace sovereignty, freedoms of the air","Carrier liability — Warsaw 1929 & Montreal 1999 Conventions (passengers and cargo)","Domestic framework (India) — Aircraft Act/Rules, the Bharatiya Vayuyan Adhiniyam, DGCA regulation","Drone/UAS law — India Drone Rules 2021 & airspace map / US FAA Part 107","Aircraft finance & leasing — Cape Town Convention & Aircraft Protocol","Aviation security — ICAO Annex 17; responses to unlawful interference"],
+   tech:["How airspace, air-traffic management & navigation work","Drone/UAS and autonomous-systems operation","Aviation cybersecurity & connected aircraft","Emerging: eVTOL/urban air mobility, supersonic, space tourism"],
+   proc:["DGCA / regulatory licensing & approvals","Accident & incident investigation protocols","Liability claims & dispute resolution","Aircraft lease & finance documentation","Environmental compliance — CORSIA, noise/emissions"],
+   craft:["Navigating layered international + national regimes","Liability and safety risk assessment","Regulatory advisory for operators & manufacturers","Drone-compliance counselling for new entrants","Treaty interpretation & cross-border enforcement"]},
+ syllabus:[
+  {day:"Day 1",title:"Foundations of Air Law",mods:[
+    {t:"International air law",d:"The Chicago Convention, ICAO, sovereignty over airspace, and the freedoms of the air.",topics:["Chicago Convention 1944","ICAO","Freedoms of the air","Airspace sovereignty"]},
+    {t:"Domestic framework (India)",d:"The Aircraft Act/Rules, the new Bharatiya Vayuyan Adhiniyam, and the DGCA's regulatory and licensing role.",topics:["Aircraft Act & Rules","Bharatiya Vayuyan Adhiniyam","DGCA","Licensing"]}]},
+  {day:"Day 2",title:"Liability, Safety & Security",mods:[
+    {t:"Carrier liability",d:"Warsaw and Montreal Conventions, passenger rights, cargo claims, and accident investigation.",topics:["Montreal Convention 1999","Warsaw Convention","Passenger rights","Accident investigation"]},
+    {t:"Aviation safety & security",d:"Safety Management Systems, ICAO Annex 17, unlawful interference, and aviation cybersecurity.",topics:["Safety Management Systems","ICAO Annex 17","Unlawful interference","Aviation cybersecurity"]}]},
+  {day:"Day 3",title:"Finance, Drones & Frontier",mods:[
+    {t:"Aircraft finance & leasing",d:"Cape Town Convention, lease/finance structures, and airport concession agreements.",topics:["Cape Town Convention","Aircraft leasing","Repossession","Airport concessions"]},
+    {t:"Drones, autonomy & the future",d:"India Drone Rules 2021 and the airspace map, US FAA Part 107, eVTOL/urban air mobility, space tourism and CORSIA.",topics:["Drone Rules 2021","FAA Part 107 (US)","eVTOL / UAM","CORSIA"]}]}],
+ mcqs:[
+  {q:"The foundational treaty of international civil aviation, which established ICAO, is the:",o:["Montreal Convention 1999","Chicago Convention 1944","Cape Town Convention 2001","Warsaw Convention 1929"],a:1,e:"The 1944 Chicago Convention created ICAO and the framework for international civil aviation."},
+  {q:"Airline liability for death or injury in international carriage is today governed primarily by the:",o:["Montreal Convention 1999","Chicago Convention 1944","Hague Rules","Rome Convention"],a:0,e:"The Montreal Convention 1999 modernised and unified carrier-liability rules; the Warsaw Convention 1929 was its predecessor."},
+  {q:"In India, the regulator responsible for civil-aviation safety oversight and licensing is the:",o:["SEBI","DGCA","TRAI","AAI"],a:1,e:"The Directorate General of Civil Aviation (DGCA) is India's civil-aviation safety regulator."},
+  {q:"Commercial and recreational drones in India are primarily governed by the:",o:["Drone Rules 2021 with a colour-coded airspace map","Aircraft Act 1934 only","FAA Part 107","Telegraph Act"],a:0,e:"The Drone Rules 2021, with the Digital Sky platform and red/yellow/green airspace zones, govern UAS operations in India."},
+  {q:"The treaty that standardises international interests in aircraft for financing and repossession is the:",o:["Cape Town Convention","Chicago Convention","Montreal Convention","Tokyo Convention"],a:0,e:"The Cape Town Convention and its Aircraft Protocol protect creditors' interests in high-value mobile aviation assets."},
+  {q:"In the US, routine commercial small-drone operations are flown under the FAA's:",o:["Part 121","Part 107","Annex 17","Part 380"],a:1,e:"14 CFR Part 107 governs small unmanned aircraft system (drone) operations in the US."}]}
+];
+
+/* =====================================================================
+   APP LOGIC
+   ===================================================================== */
+let currentVert=null;     // index into VERTICALS
+let quizState=null;       // {questions:[], answers:[], submitted:bool}
+
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+function isUnlocked(i){return i===0 || (progress[VERTICALS[i-1].id] && progress[VERTICALS[i-1].id].passed);}
+function isPassed(i){return progress[VERTICALS[i].id] && progress[VERTICALS[i].id].passed;}
+function completedCount(){return VERTICALS.filter((v,i)=>isPassed(i)).length;}
+function allDone(){return completedCount()===VERTICALS.length;}
+
+/* ---------- rendering: map ---------- */
+function renderMap(){
+  const path=$('#path');path.innerHTML='';
+  VERTICALS.forEach((v,i)=>{
+    const unlocked=isUnlocked(i),passed=isPassed(i);
+    const cls=passed?'done':(unlocked?'unlocked':'locked');
+    const score=progress[v.id]?progress[v.id].score:0;
+    const node=document.createElement('div');
+    node.className='node '+cls;
+    node.innerHTML=`
+      <div class="seal"><span>${String(i+1).padStart(2,'0')}</span></div>
+      <div class="card" data-i="${i}">
+        ${passed?`<span class="stamp">${t('passedTag')}</span>`:''}
+        <div class="ct">${v.title.replace(' Attorney','').replace(' & Venture Capital','')}</div>
+        <div class="cd">${v.dom}</div>
+        <div class="cdesc">${v.ov.split('.')[0]}.</div>
+        ${unlocked?`<div class="cbar"><div class="meter"><i style="width:${passed?100:0}%"></i></div><span class="pct">${passed?'100%':t('inProgress')}${(progress[v.id]&&progress[v.id].court)?' · ⚖️':''}</span></div>
+          <div class="salary mono">First-year ${v.s1} · Median ${v.sm}</div>`
+        :`<div class="lockmsg">🔒 ${t('locked')}</div>`}
+      </div>`;
+    path.appendChild(node);
+  });
+  $$('#path .card').forEach(c=>c.addEventListener('click',()=>{
+    const i=+c.dataset.i; if(isUnlocked(i)) openModule(i);
+    else toast('🔒 '+t('locked'));
+  }));
+  // counters + cert cta
+  const done=completedCount();
+  $('#mapCount').textContent=t('mapCount',done);
+  $('#gprogBar').style.width=(done/VERTICALS.length*100)+'%';
+  const cta=$('#certCta'),btn=$('#certCtaBtn');
+  if(allDone()){cta.classList.add('ready');btn.disabled=false;btn.textContent=t('certCtaReady');}
+  else{cta.classList.remove('ready');btn.disabled=true;btn.textContent=t('certCtaLocked');}
+}
+
+/* ---------- rendering: module ---------- */
+function openModule(i){
+  currentVert=i;quizState=null;
+  const v=VERTICALS[i];
+  $('#modNum').textContent=`${t('vertical')} ${String(i+1).padStart(2,'0')} / ${String(VERTICALS.length).padStart(2,'0')}`;
+  $('#modTitle').textContent=v.title;
+  $('#modDom').textContent=v.dom;
+  $('#modOv').textContent=v.ov;
+  $('#modStats').innerHTML=`
+    <span class="chip">💰 First-year <b>${v.s1}</b></span>
+    <span class="chip">📈 Median <b>${v.sm}</b></span>
+    <span class="chip">⏱ <b>2–3 ${lang==='en'?'days':(lang==='mr'?'दिवस':'दिन')}</b></span>`;
+  // mark tab badges (exam passed, courtroom badge earned)
+  $$('#tabs .tab').forEach(tb=>tb.classList.remove('complete'));
+  if(isPassed(i))$('#tabs .tab[data-tab="quiz"]').classList.add('complete');
+  if(progress[v.id]&&progress[v.id].court)$('#tabs .tab[data-tab="court"]').classList.add('complete');
+  renderSyllabus(v);renderSkills(v);renderNotes(v);renderCourt(v);renderQuiz(v);
+  switchTab('syllabus');
+  showView('module');window.scrollTo(0,0);
+}
+
+function renderSyllabus(v){
+  const p=$('#pane-syllabus');
+  p.innerHTML=`<div class="h-section"><span class="bar"></span>${t('tSyllabus')}</div>
+    <p class="lead">${t('syllabusLead')}</p>`+
+    v.syllabus.map((d,di)=>`
+      <div class="day ${di===0?'open':''}">
+        <div class="day-h"><span class="tw"><span class="dl">${d.day.toUpperCase()}</span><span class="dt">${d.title}</span></span><span class="car">▶</span></div>
+        <div class="day-body">${d.mods.map((m,mi)=>`
+          <div class="modrow">
+            <div class="mh"><span class="mnum">${di+1}.${mi+1}</span><span class="mtitle">${m.t}</span></div>
+            <div class="mdesc">${m.d}</div>
+            <div class="mtopics">${m.topics.map(tp=>`<span class="topic" data-topic="${tp.replace(/"/g,'')}">${tp}</span>`).join('')}</div>
+          </div>`).join('')}</div>
+      </div>`).join('');
+  $$('#pane-syllabus .day-h').forEach(h=>h.addEventListener('click',()=>h.parentElement.classList.toggle('open')));
+  $$('#pane-syllabus .topic').forEach(tp=>tp.addEventListener('click',()=>{
+    switchTab('notes');
+    $('#noteTopicInput').value=tp.dataset.topic;
+    generateNotes();
+  }));
+}
+
+function renderSkills(v){
+  const cats=[
+    {k:'law',label:lang==='en'?'Substantive Law':(lang==='mr'?'मूलभूत कायदा':'मूल कानून'),ico:'⚖️'},
+    {k:'tech',label:lang==='en'?'Technical Literacy':(lang==='mr'?'तांत्रिक साक्षरता':'तकनीकी साक्षरता'),ico:'🔧'},
+    {k:'proc',label:lang==='en'?'Procedure & Process':(lang==='mr'?'कार्यपद्धती':'प्रक्रिया'),ico:'📋'},
+    {k:'craft',label:lang==='en'?'Professional Craft':(lang==='mr'?'व्यावसायिक कौशल्य':'पेशेवर कौशल'),ico:'✦'}];
+  $('#pane-skills').innerHTML=`<div class="h-section"><span class="bar"></span>${t('tSkills')}</div>
+    <p class="lead">${t('skillsLead')}</p>
+    <div class="skill-grid">${cats.map(c=>`
+      <div class="skill-cat">
+        <div class="sch"><span class="ico">${c.ico}</span>${c.label}</div>
+        <ul>${v.skills[c.k].map(s=>`<li>${s}</li>`).join('')}</ul>
+      </div>`).join('')}</div>`;
+}
+
+function renderNotes(v){
+  const allTopics=[];v.syllabus.forEach(d=>d.mods.forEach(m=>m.topics.forEach(tp=>allTopics.push(tp))));
+  $('#pane-notes').innerHTML=`<div class="h-section"><span class="bar"></span>${t('tNotes')}</div>
+    <p class="lead">${t('notesLead')}</p>
+    <div class="ai-box">
+      <div class="ai-row">
+        <input id="noteTopicInput" placeholder="${t('notesTopic')}: ${allTopics[0]}" value="${allTopics[0]}">
+        <select id="noteDepth">
+          <option value="quick">${t('depthQuick')}</option>
+          <option value="standard" selected>${t('depthStd')}</option>
+          <option value="deep">${t('depthDeep')}</option>
+        </select>
+      </div>
+      <button class="btn" id="genNotesBtn">📝 ${t('genNotes')}</button>
+      <div class="ai-out" id="notesOut"></div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="ai-box">
+      <div class="sch archivo" style="font-weight:800;font-size:13px;text-transform:uppercase;color:var(--green);margin-bottom:10px">🤖 ${t('askLabel')}</div>
+      <div class="ai-row">
+        <input id="askInput" placeholder="${t('askPlaceholder')}">
+        <button class="btn alt" id="askBtn">${t('ask')}</button>
+      </div>
+      <div class="ai-out" id="askOut"></div>
+    </div>`;
+  $('#genNotesBtn').addEventListener('click',generateNotes);
+  $('#askBtn').addEventListener('click',askTutor);
+  $('#askInput').addEventListener('keydown',e=>{if(e.key==='Enter')askTutor();});
+}
+
+function renderCourt(v){
+  const badge=progress[v.id]&&progress[v.id].court;
+  const best=badge?progress[v.id].courtScore:null;
+  $('#pane-court').innerHTML=`<div class="h-section"><span class="bar"></span>${t('tCourt')}</div>
+    <p class="lead">${t('courtLead')}</p>
+    <div class="court-intro" id="courtIntro">
+      ${badge?`<div class="court-badge-row">⚖️ <b>${t('badgeEarned')}</b>${best!=null?` · ${t('courtScoreLbl')}: ${best}/100`:''}</div>`:''}
+      <button class="btn" id="enterCourtBtn">🏛️ ${t('enterCourt')}</button>
+    </div>
+    <div id="courtArea"></div>`;
+  $('#enterCourtBtn').addEventListener('click',()=>startCourtroom(v));
+}
+
+function renderQuiz(v){
+  const passed=isPassed(currentVert);
+  const prev=progress[v.id];
+  $('#pane-quiz').innerHTML=`<div class="h-section"><span class="bar"></span>${t('tQuiz')}</div>
+    <div class="quiz-intro">
+      <div class="lbl">${t('quizLeadTitle')}</div>
+      <div class="big">${Math.round(CONFIG.passMark*100)}%</div>
+      <div class="lbl" style="text-transform:none;letter-spacing:.3px;color:var(--ink-soft);margin-top:4px">${t('quizLeadDesc',Math.min(CONFIG.quizSize,v.mcqs.length),Math.round(CONFIG.passMark*100))}</div>
+      ${prev?`<div style="margin-top:8px" class="mono">${t('youScored')}: ${prev.score}% ${passed?'✓':''}</div>`:''}
+      <div style="margin-top:14px"><button class="btn" id="startQuizBtn">${prev?t('retake'):t('startQuiz')}</button></div>
+    </div>
+    <div id="quizArea"></div>`;
+  $('#startQuizBtn').addEventListener('click',()=>startQuiz(v));
+}
+
+/* ---------- quiz engine ---------- */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startQuiz(v){
+  const qs=shuffle(v.mcqs).slice(0,Math.min(CONFIG.quizSize,v.mcqs.length));
+  quizState={questions:qs,answers:new Array(qs.length).fill(null),submitted:false};
+  $('#quizArea').innerHTML=qs.map((q,qi)=>`
+    <div class="q" data-qi="${qi}">
+      <div class="qn">Q${qi+1} / ${qs.length}</div>
+      <div class="qt">${q.q}</div>
+      ${q.o.map((op,oi)=>`<button class="opt" data-qi="${qi}" data-oi="${oi}"><span class="ol">${String.fromCharCode(65+oi)}</span><span>${op}</span></button>`).join('')}
+      <div class="expl"><b>✓</b> ${q.e}</div>
+    </div>`).join('')+
+    `<button class="btn" id="submitQuizBtn" style="width:100%;justify-content:center;margin-top:6px">${t('submitQuiz')}</button>`;
+  $$('#quizArea .opt').forEach(o=>o.addEventListener('click',()=>{
+    if(quizState.submitted)return;
+    const qi=+o.dataset.qi,oi=+o.dataset.oi;
+    quizState.answers[qi]=oi;
+    $$(`#quizArea .opt[data-qi="${qi}"]`).forEach(x=>x.classList.remove('sel'));
+    o.classList.add('sel');
+  }));
+  $('#submitQuizBtn').addEventListener('click',submitQuiz);
+  $('#quizArea').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function submitQuiz(){
+  if(quizState.answers.includes(null)){toast(t('selectAll'));return;}
+  quizState.submitted=true;
+  let correct=0;
+  quizState.questions.forEach((q,qi)=>{
+    const qEl=$(`#quizArea .q[data-qi="${qi}"]`);qEl.classList.add('answered');
+    $$(`#quizArea .opt[data-qi="${qi}"]`).forEach(o=>{
+      const oi=+o.dataset.oi;o.classList.add('locked');
+      if(oi===q.a)o.classList.add('correct');
+      else if(oi===quizState.answers[qi])o.classList.add('wrong');
+    });
+    if(quizState.answers[qi]===q.a)correct++;
+  });
+  const score=Math.round(correct/quizState.questions.length*100);
+  const passed=score>=CONFIG.passMark*100;
+  const v=VERTICALS[currentVert];
+  const prevPassed=isPassed(currentVert);
+  progress[v.id]={score:Math.max(score,(progress[v.id]&&progress[v.id].passed)?progress[v.id].score:0),passed:passed||prevPassed};
+  if(passed)progress[v.id].score=Math.max(score,progress[v.id].score||0);
+  saveProgress(progress);
+  const next=currentVert+1;
+  const resultHtml=`<div class="quiz-result ${passed?'pass':'fail'}">
+      <div class="score">${score}%</div>
+      <div class="msg">${passed?t('passMsg'):t('failMsg')}</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        ${passed&&next<VERTICALS.length?`<button class="btn" id="nextVertBtn">${t('nextVert')}</button>`:''}
+        ${passed&&next>=VERTICALS.length?`<button class="btn yellow" id="goCertBtn">🎓 ${t('certCtaReady')}</button>`:''}
+        ${!passed?`<button class="btn alt" id="reviewBtn">${t('reviewNotes')}</button><button class="btn" id="retakeBtn">${t('retake')}</button>`:''}
+        <button class="btn alt" id="toPathBtn">${t('backToPath')}</button>
+      </div>
+    </div>`;
+  $('#quizArea').insertAdjacentHTML('afterbegin',resultHtml);
+  $('#quizArea .quiz-result').scrollIntoView({behavior:'smooth',block:'center'});
+  const nb=$('#nextVertBtn');if(nb)nb.addEventListener('click',()=>openModule(next));
+  const gc=$('#goCertBtn');if(gc)gc.addEventListener('click',openCert);
+  const rb=$('#retakeBtn');if(rb)rb.addEventListener('click',()=>startQuiz(v));
+  const rv=$('#reviewBtn');if(rv)rv.addEventListener('click',()=>switchTab('notes'));
+  const tp=$('#toPathBtn');if(tp)tp.addEventListener('click',()=>{showView('map');renderMap();});
+  if(passed){
+    $('#tabs .tab[data-tab="quiz"]').classList.add('complete');
+    if(allDone())toast(t('toastCert'));else toast(t('toastPassed',v.title.replace(' Attorney','')));
+  }else toast(t('toastFail'));
+}
+
+/* ---------- AI calls (Claude in Claude) ---------- */
+async function callAI(systemPrompt,userPromptOrMessages){
+  const messages=Array.isArray(userPromptOrMessages)?userPromptOrMessages:[{role:"user",content:userPromptOrMessages}];
+  // Preferred: secure backend proxy (key stays server-side)
+  if(CONFIG.proxyUrl){
+    const r=await fetch(CONFIG.proxyUrl,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({system:systemPrompt,messages,model:CONFIG.model,max_tokens:1000})});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const d=await r.json();
+    if(typeof d.text==="string")return d.text;
+    if(d.content)return d.content.filter(b=>b.type==="text").map(b=>b.text).join("\n");
+    throw new Error("Bad proxy response");
+  }
+  // Fallback: direct call (keyless works only inside the Claude.ai preview)
+  const headers={"Content-Type":"application/json"};
+  if(CONFIG.apiKey){headers["x-api-key"]=CONFIG.apiKey;headers["anthropic-version"]="2023-06-01";headers["anthropic-dangerous-direct-browser-access"]="true";}
+  const res=await fetch(CONFIG.apiUrl,{method:"POST",headers,
+    body:JSON.stringify({model:CONFIG.model,max_tokens:1000,system:systemPrompt,messages})});
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  const data=await res.json();
+  return data.content.filter(b=>b.type==="text").map(b=>b.text).join("\n");
+}
+function mdToHtml(md){
+  let h=md
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/^### (.*)$/gm,'<h3>$1</h3>')
+    .replace(/^## (.*)$/gm,'<h2>$1</h2>')
+    .replace(/^# (.*)$/gm,'<h2>$1</h2>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/`(.+?)`/g,'<code>$1</code>')
+    .replace(/^---$/gm,'<hr>');
+  // lists
+  h=h.replace(/(?:^[\-\*] .*(?:\n|$))+/gm,m=>'<ul>'+m.trim().split('\n').map(l=>'<li>'+l.replace(/^[\-\*] /,'')+'</li>').join('')+'</ul>');
+  h=h.replace(/(?:^\d+\. .*(?:\n|$))+/gm,m=>'<ol>'+m.trim().split('\n').map(l=>'<li>'+l.replace(/^\d+\. /,'')+'</li>').join('')+'</ol>');
+  h=h.split(/\n{2,}/).map(b=>/^<(h2|h3|ul|ol|hr)/.test(b.trim())?b:'<p>'+b.replace(/\n/g,'<br>')+'</p>').join('');
+  return h;
+}
+function thinkingHtml(){return `<div class="thinking">${t('thinking')}<span class="dots"><i></i><i></i><i></i></span></div>`;}
+function errHtml(){return `<div class="ai-err">${t('aiErr')}</div>`;}
+
+async function generateNotes(){
+  const v=VERTICALS[currentVert];
+  const topic=$('#noteTopicInput').value.trim()||v.title;
+  const depth=$('#noteDepth').value;
+  const out=$('#notesOut');out.innerHTML=thinkingHtml();
+  const len={quick:"a concise 150-word recap",standard:"detailed ~400-word study notes",deep:"a thorough ~700-word deep dive"}[depth];
+  const sys=`You are an expert technology-law tutor preparing an Indian lawyer to become a ${v.title}. Write clear, exam-ready study notes in ${LANGNAME[lang]}. Always cover BOTH the India position (statutes, cases, regulators) AND the US/international comparison where relevant. Use markdown headings, bold key terms, and bullet points. Be accurate and cite statute sections/case names where helpful.`;
+  const usr=`Write ${len} on the topic: "${topic}" within the field of ${v.title} (${v.dom}). Make it practical for a practising lawyer.`;
+  try{out.innerHTML=mdToHtml(await callAI(sys,usr))+`<div class="ai-note">${t('aiNote')}</div>`;}
+  catch(e){out.innerHTML=errHtml();}
+}
+async function askTutor(){
+  const v=VERTICALS[currentVert];
+  const q=$('#askInput').value.trim();if(!q)return;
+  const out=$('#askOut');out.innerHTML=thinkingHtml();
+  const sys=`You are an expert technology-law tutor specialising in ${v.title} for the Indian market with US comparison. Answer in ${LANGNAME[lang]}, accurately and concisely, citing statutes/cases where useful. Cover India and US/international where relevant.`;
+  try{out.innerHTML=mdToHtml(await callAI(sys,q))+`<div class="ai-note">${t('aiNote')}</div>`;}
+  catch(e){out.innerHTML=errHtml();}
+}
+/* ---------- COURTROOM ENGINE ---------- */
+let courtState=null;
+const COURT_MAX_ROUNDS=5;
+function courtSysPrompt(v){
+  return `You are running an immersive, demanding courtroom/moot-court simulation to train an Indian lawyer specialising in ${v.title} (${v.dom}). You play BOTH the presiding judge AND the opposing counsel; you NEVER argue the trainee's side for them. Cross-examine rigorously but fairly — one sharp question or objection at a time — and press the trainee to cite authorities (Indian statutes with section numbers and case law, plus US/international comparison where apt). Keep every turn concise (under ~160 words). Respond entirely in ${LANGNAME[lang]}. Stay fully in character; do NOT give a verdict or step out of character until explicitly asked to deliver judgment.`;
+}
+function courtBubble(role,html){
+  const who=role==='me'?t('youLabel'):t('courtAi');
+  return `<div class="turn ${role}"><div class="who">${who}</div><div class="say">${html}</div></div>`;
+}
+function renderTranscript(){
+  const wrap=$('#courtTranscript');if(!wrap)return;
+  wrap.innerHTML=courtState.display.map(m=>courtBubble(m.role,m.html)).join('');
+  wrap.scrollTop=wrap.scrollHeight;
+}
+function courtControls(){
+  if(courtState.finished)return '';
+  const last=courtState.round>=COURT_MAX_ROUNDS;
+  return `<div class="court-input">
+      <textarea id="argInput" rows="3" placeholder="${t('argPlaceholder')}" ${courtState.busy?'disabled':''}></textarea>
+      <div class="court-btns">
+        ${last?'':`<button class="btn" id="submitArgBtn" ${courtState.busy?'disabled':''}>${t('submitArg')}</button>`}
+        <button class="btn ${last?'':'alt'}" id="restCaseBtn" ${courtState.busy?'disabled':''}>${t('restCase')}</button>
+      </div>
+    </div>`;
+}
+function paintCourt(){
+  const a=$('#courtArea');
+  const pill=courtState.finished?'':`<span class="round-pill mono">${t('roundOf',Math.min(courtState.round+1,COURT_MAX_ROUNDS),COURT_MAX_ROUNDS)}</span>`;
+  a.innerHTML=`<div class="court-stage">
+      <div class="court-top">${courtState.roleLabel?`<span class="role-tag">${courtState.roleLabel}</span>`:''}${pill}</div>
+      <div class="transcript" id="courtTranscript"></div>
+      ${courtState.busy?`<div style="padding:8px 2px">${thinkingHtml()}</div>`:''}
+      ${courtState.error?errHtml():''}
+      ${courtControls()}
+    </div>`;
+  renderTranscript();
+  const sb=$('#submitArgBtn');if(sb)sb.addEventListener('click',submitArgument);
+  const rb=$('#restCaseBtn');if(rb)rb.addEventListener('click',deliverVerdict);
+}
+async function startCourtroom(v){
+  const defence=Math.random()<0.5;
+  const side=defence
+    ? "DEFENCE counsel (defending the respondent/accused/defendant)"
+    : "counsel bringing the case (prosecution / complainant / petitioner)";
+  courtState={vId:v.id,messages:[],display:[],round:0,busy:true,finished:false,error:false,roleLabel:''};
+  $('#courtIntro').style.display='none';
+  paintCourt();
+  const open=`Begin the simulation in the field of ${v.title} (${v.dom}).
+1) Invent a realistic, specific case with fictional named parties, an appropriate Indian forum (name a US equivalent in brackets if useful), and a tight fact pattern (~110 words).
+2) On its own first line write exactly: CASE BRIEF
+3) Clearly state that the trainee appears as ${side}.
+4) Then, in character as the presiding judge, put ONE sharp opening question the trainee must answer.
+Keep under 220 words. Plain prose.`;
+  courtState.messages.push({role:'user',content:open});
+  try{
+    const reply=await callAI(courtSysPrompt(v),courtState.messages);
+    courtState.messages.push({role:'assistant',content:reply});
+    courtState.roleLabel=defence?t('roleDefence'):t('rolePros');
+    courtState.display.push({role:'bench',html:mdToHtml(reply)});
+  }catch(e){courtState.error=true;}
+  courtState.busy=false;paintCourt();
+}
+async function submitArgument(){
+  const ta=$('#argInput');const arg=ta?ta.value.trim():'';
+  if(!arg||courtState.busy)return;
+  courtState.display.push({role:'me',html:mdToHtml(arg)});
+  courtState.messages.push({role:'user',content:arg});
+  courtState.round++;courtState.busy=true;courtState.error=false;paintCourt();
+  try{
+    const reply=await callAI(courtSysPrompt(VERTICALS[currentVert]),courtState.messages);
+    courtState.messages.push({role:'assistant',content:reply});
+    courtState.display.push({role:'bench',html:mdToHtml(reply)});
+  }catch(e){courtState.error=true;}
+  courtState.busy=false;paintCourt();
+}
+async function deliverVerdict(){
+  if(courtState.busy)return;
+  const ta=$('#argInput');const arg=ta?ta.value.trim():'';
+  if(arg){courtState.display.push({role:'me',html:mdToHtml(arg)});courtState.messages.push({role:'user',content:arg});}
+  courtState.busy=true;courtState.error=false;courtState.finishing=true;paintCourt();
+  const ask=`The trainee now rests their case. Step out of character and deliver judgment in ${LANGNAME[lang]} using EXACTLY these labelled sections:
+VERDICT: one line on whether their advocacy carried the day.
+SCORE: NN/100  (NN = an integer advocacy score; put it on its own line)
+STRENGTHS: 2-3 bullets.
+GAPS: 2-3 bullets (issues or authorities missed).
+AUTHORITIES YOU SHOULD HAVE CITED: key Indian statutes/sections and cases (and US/international where apt).
+Be candid, specific and fair.`;
+  courtState.messages.push({role:'user',content:ask});
+  let reply='';
+  try{ reply=await callAI(courtSysPrompt(VERTICALS[currentVert]),courtState.messages); }
+  catch(e){ courtState.busy=false;courtState.error=true;courtState.finishing=false;paintCourt();return; }
+  courtState.busy=false;courtState.finished=true;
+  const m=reply.match(/SCORE\s*[:\-]?\s*(\d{1,3})/i);
+  const score=m?Math.min(100,parseInt(m[1],10)):null;
+  const passed=score!=null&&score>=CONFIG.passMark*100;
+  const v=VERTICALS[currentVert];
+  if(passed){
+    progress[v.id]=Object.assign({},progress[v.id],{court:true,courtScore:Math.max(score,(progress[v.id]&&progress[v.id].courtScore)||0)});
+    saveProgress(progress);
+    $('#tabs .tab[data-tab="court"]').classList.add('complete');
+  }
+  // render verdict card
+  const a=$('#courtArea');
+  a.innerHTML=`<div class="court-stage">
+      <div class="transcript" id="courtTranscript"></div>
+      <div class="verdict ${passed?'pass':(score!=null?'fail':'')}">
+        ${score!=null?`<div class="vscore">${score}<small>/100</small></div>`:''}
+        <div class="vmsg">${passed?t('courtPass'):(score!=null?t('courtFail'):t('verdictTitle'))}</div>
+        ${passed?`<div class="vbadge">⚖️ ${t('badgeEarned')}</div>`:''}
+        <div class="vbody">${mdToHtml(reply)}</div>
+        <div class="ai-note">${t('aiNote')}</div>
+        <div class="court-btns" style="justify-content:center;margin-top:6px">
+          <button class="btn" id="newCaseBtn">🔁 ${t('newCase')}</button>
+          <button class="btn alt" id="courtPathBtn">${t('backToPath')}</button>
+        </div>
+      </div>`;
+  renderTranscript();
+  $('#newCaseBtn').addEventListener('click',()=>startCourtroom(v));
+  $('#courtPathBtn').addEventListener('click',()=>{showView('map');renderMap();});
+  $('.verdict').scrollIntoView({behavior:'smooth',block:'center'});
+  if(passed)toast(t('toastBadge',v.title.replace(' Attorney','')));
+}
+
+/* ---------- certificate ---------- */
+function openCert(){
+  showView('cert');window.scrollTo(0,0);
+  $('#certificate').style.display='none';$('#certActions').hidden=true;
+  const saved=Store.get('tla_name');if(saved)$('#certNameInput').value=saved;
+}
+function generateCert(){
+  const name=$('#certNameInput').value.trim();
+  if(!name){toast(t('needName'));return;}
+  Store.set('tla_name',name);
+  const d=new Date();
+  const dateStr=d.toLocaleDateString(lang==='en'?'en-IN':(lang==='mr'?'mr-IN':'hi-IN'),{year:'numeric',month:'long',day:'numeric'});
+  const id='VLK-'+d.getFullYear()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
+  $('#ctName').textContent=name;
+  $('#ctDate').textContent=dateStr;
+  $('#ctId').textContent=id;
+  $('#ctVerts').innerHTML=VERTICALS.map(v=>`<div>${v.title}</div>`).join('');
+  $('#certificate').style.display='block';
+  $('#certActions').hidden=false;
+  $('#certificate').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- views & tabs ---------- */
+function showView(name){$$('.view').forEach(v=>v.classList.remove('active'));$('#view-'+name).classList.add('active');}
+function switchTab(name){
+  $$('#tabs .tab').forEach(tb=>tb.classList.toggle('on',tb.dataset.tab===name));
+  $$('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+name));
+}
+
+/* ---------- language ---------- */
+function applyLang(){
+  $('#brandName').textContent=t('brand');
+  $('#heroEyebrow').textContent=t('heroEyebrow');
+  $('#heroTitle').innerHTML=t('heroTitle');
+  $('#heroLede').textContent=t('heroLede');
+  ['chip1','chip2','chip3','chip4'].forEach(c=>$('#'+c).innerHTML=t(c));
+  $('#mapTitle').textContent=t('mapTitle');
+  $('#certCtaTitle').textContent=t('certCtaTitle');
+  $('#certCtaText').textContent=t('certCtaText');
+  $('#backBtn').querySelector('span').textContent=t('back');
+  $('#certBack').querySelector('span').textContent=t('back');
+  $('#footer').innerHTML=t('footer');
+  // module tabs
+  const map={syllabus:'tSyllabus',skills:'tSkills',notes:'tNotes',court:'tCourt',quiz:'tQuiz'};
+  $$('#tabs .tab').forEach(tb=>{const k=map[tb.dataset.tab];tb.querySelector('span').textContent=t(k);});
+  // cert form
+  $('#certFormEyebrow').textContent=t('certEyebrow');
+  $('#certNameInput').placeholder=t('certName');
+  $('#genCertBtn').textContent=t('genCert');
+  $('#ctTitle').textContent=t('certTitle');
+  $('#ctSub').textContent=t('certSub');
+  $('#ctBody').textContent=t('certBody');
+  $('#printCertBtn').textContent=t('printCert');
+  renderMap();
+  if(currentVert!==null && $('#view-module').classList.contains('active'))openModule(currentVert);
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg){const el=$('#toast');$('#toastMsg').textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3200);}
+
+/* ---------- wire up ---------- */
+$('#langSwitch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  lang=b.dataset.lang;$$('#langSwitch button').forEach(x=>x.classList.toggle('on',x===b));applyLang();});
+$('#backBtn').addEventListener('click',()=>{showView('map');renderMap();});
+$('#certBack').addEventListener('click',()=>{showView('map');renderMap();});
+$('#certCtaBtn').addEventListener('click',()=>{if(allDone())openCert();});
+$('#genCertBtn').addEventListener('click',generateCert);
+$('#printCertBtn').addEventListener('click',()=>window.print());
+$$('#tabs .tab').forEach(tb=>tb.addEventListener('click',()=>switchTab(tb.dataset.tab)));
+
+applyLang();
+renderMap();
+</script>
+</body>
+</html>
